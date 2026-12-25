@@ -1,0 +1,114 @@
+id: inverse-laplace-transform
+title: The inverse Laplace transform
+group: Transforms
+order: 2
+short: Back from s to t: partial fractions, completing the square, delays, convolution, and solving differential equations with the transform.
+words: inverse Laplace, partial fractions, completing the square, Heaviside expansion, residues, convolution, delay, initial value problem, transfer function, Bromwich integral
+keys: ilaplace(|, s, t); ilaplace(1/(|), s, t); ilaplace(exp(-|*s)/, s, t)
+
+## Summary
+
+The **inverse transform** $f = \mathcal{L}^{-1}[F]$ is the function of $t \ge 0$ whose Laplace transform is $F$. Two continuous functions with the same transform are equal, so the inverse is well defined; functions that differ only at single points, as at a jump, have the same transform.
+
+There is a formula for it, an integral along a vertical line in the complex plane, but in practice $F$ is taken apart into pieces from a list of pairs:
+
+- a fraction of polynomials by **partial fractions**,
+- a quadratic factor by **completing the square**,
+- a factor $e^{-as}$ as a **delay** by $a$,
+- a product of two transforms as a **convolution**.
+
+You should know [[laplace-transform]].
+
+## Pairs to read backwards
+
+value: ilaplace(1/(s+a), s, t) = exp(-a*t) for a>0
+  name: A simple pole
+value: ilaplace(1/(s+a)^(n+1), s, t) = t^n*exp(-a*t)/factorial(n) for n integer, n>=0, a>0
+  name: A pole of order n + 1
+value: ilaplace(1/(s^2+w^2), s, t) = sin(w*t)/w for w>0
+  name: A pair of imaginary poles
+value: ilaplace(s/(s^2+w^2), s, t) = cos(w*t) for w>0
+  name: The same, with s above
+value: ilaplace(exp(-a*s)/s, s, t) = heaviside(t-a) for a>0
+  name: A delayed step
+
+## The methods
+
+**Partial fractions.** For $\frac{P(s)}{Q(s)}$, with $P$ of lower degree, write one term for each factor of $Q$:
+
+- a simple root $r$ gives $\frac{A}{s - r}$, and $A = \frac{P(r)}{Q'(r)}$;
+- a double root gives $\frac{A}{s - r} + \frac{B}{(s - r)^2}$, which go back to $A e^{rt} + B t e^{rt}$.
+
+**Completing the square.** A factor $s^2 + bs + c$ with no real root is $(s + \alpha)^2 + \beta^2$. Write the numerator in terms of $s + \alpha$, and use $\cos \beta t$ and $\sin \beta t$ with the factor $e^{-\alpha t}$.
+
+**Delays.** Take the factor $e^{-as}$ away, invert the rest to $g(t)$, and put back $\theta(t - a)\,g(t - a)$.
+
+**Convolution.** If $F = G\,H$, then $f(t) = \int_0^t g(u)\,h(t - u)\,du$.
+
+**Differentiating.** A logarithm or an inverse tangent of $s$ has no partial fractions, but its derivative has. Multiplying $f$ by $t$ turns $F$ into $-F'(s)$, so invert $-F'(s)$ to $g(t)$ and divide: $f(t) = \frac{g(t)}{t}$.
+
+value: ilaplace(ln((s+b)/(s+a)), s, t) = (exp(-a*t) - exp(-b*t))/t for a>0, b>0
+  name: A logarithm
+value: ilaplace(atan(w/s), s, t) = sin(w*t)/t for w>0
+  name: An inverse tangent
+
+## Solving an equation
+
+For $y'' + 4y = 1$ with $y(0) = 0$ and $y'(0) = 0$, transform both sides: $s^2 Y + 4Y = \frac{1}{s}$. So $Y = \frac{1}{s(s^2 + 4)}$, and its inverse is the solution:
+
+example: ilaplace(1/(s*(s^2+4)), s, t)
+  title: The inverse of Y
+example: dsolve(y'' + 4*y = 1, y(t), y(0)=0, y'(0)=0)
+  title: The same equation, solved directly
+
+The transform brings in the starting values at once, and a right side that jumps or is switched on later is no harder than a smooth one.
+
+## Worked examples
+
+example: ilaplace((s+5)/(s^2+3*s+2), s, t)
+  title: Two simple poles
+example: ilaplace(1/(s^2*(s+2)), s, t)
+  title: A double pole at 0
+example: ilaplace((2*s+3)/(s^2+2*s+10), s, t)
+  title: Completing the square
+example: ilaplace(exp(-2*s)/(s^2+4), s, t)
+  title: A delay
+example: ilaplace(1/(s^2+1)^2, s, t)
+  title: A double pair of poles
+  note: By convolution, $\sin t * \sin t$.
+example: ilaplace(ln(1+1/s^2), s, t)
+  title: A logarithm
+  note: Here $-F'(s) = \frac{2}{s} - \frac{2s}{s^2 + 1}$.
+
+## Common mistakes
+
+- **Forgetting the delay.** $e^{-2s} G(s)$ goes back to $\theta(t - 2)\,g(t - 2)$, not $g(t - 2)$ alone: before $t = 2$ the function is 0.
+- **The numerator in the wrong form.** In $\frac{s + 3}{(s + 1)^2 + 4}$ write $s + 3 = (s + 1) + 2$ before using the cosine and the sine.
+- **Too few terms for a double root.** $(s - r)^2$ below needs both $\frac{A}{s - r}$ and $\frac{B}{(s - r)^2}$.
+- **A numerator of too high degree.** If the numerator has the same degree as the denominator or higher, divide first: the transform of an ordinary function tends to 0 as $s$ grows.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Write the answer in $t$, for example 3*exp(-2*t) - exp(-t).
+
+exercise: ilaplace({a}/(s+{b}), s, t)
+  title: One pole
+  with: a = 1..9; b = 1..6
+  hint: $\frac{1}{s + b}$ goes back to $e^{-bt}$.
+exercise: ilaplace(1/((s+{a})*(s+{b})), s, t)
+  title: Two poles
+  with: a = 1..3; b = 4..7
+  hint: Partial fractions: $\frac{A}{s + a} + \frac{B}{s + b}$.
+exercise: ilaplace({a}/s^3, s, t)
+  title: A pole of order three
+  with: a = 1..9
+  hint: The transform of $t^2$ is $\frac{2}{s^3}$.
+exercise: ilaplace((s+{a})/((s+{a})^2+{b}^2), s, t)
+  title: A damped cosine
+  with: a = 1..5; b = 1..5
+  hint: Shift: the transform of $\cos bt$ with $s$ moved by $a$.
+
+## Further reading
+
+- NIST Digital Library of Mathematical Functions: [Integral transforms](https://dlmf.nist.gov/1.14).
+- On these pages: [[laplace-transform]], [[linear-equations]].

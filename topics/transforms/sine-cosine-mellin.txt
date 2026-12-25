@@ -1,0 +1,116 @@
+id: fourier-sine-cosine-and-mellin
+title: Sine, cosine and Mellin transforms
+group: Transforms
+order: 4
+short: Transforms on the half line: Fourier sine and cosine transforms for boundary problems, and the Mellin transform with the Gamma function.
+words: Fourier sine transform, Fourier cosine transform, half line, boundary value, heat equation, Mellin transform, Gamma function, strip, moments, scaling, power
+keys: fouriercos(|, x, k); fouriersin(|, x, k); mellin(|, x, s)
+
+## Summary
+
+For a function on $(0, \infty)$ there are three transforms in common use:
+
+- the **cosine transform** $F_c(k) = \sqrt{\frac{2}{\pi}} \int_0^{\infty} f(x) \cos kx\,dx$,
+- the **sine transform** $F_s(k) = \sqrt{\frac{2}{\pi}} \int_0^{\infty} f(x) \sin kx\,dx$,
+- the **Mellin transform** $\mathcal{M}[f](s) = \int_0^{\infty} f(x)\,x^{s-1}\,dx$.
+
+With the factor $\sqrt{2/\pi}$ the sine and cosine transforms are their own inverses: transform twice and you are back at $f$. They are the [[fourier-transform]] of $f$ continued to the whole line as an even function (cosine) or an odd one (sine; up to the factor $i$).
+
+You should know [[improper-integrals]].
+
+## Sine and cosine transforms
+
+value: fouriercos(exp(-a*x), x, k) = sqrt(2/pi)*a/(a^2+k^2) for a>0, k>0
+  name: Cosine transform of an exponential
+value: fouriersin(exp(-a*x), x, k) = sqrt(2/pi)*k/(a^2+k^2) for a>0, k>0
+  name: Sine transform of an exponential
+value: fouriercos(exp(-a*x^2), x, k) = exp(-k^2/(4*a))/sqrt(2*a) for a>0, k>0
+  name: Cosine transform of a Gaussian
+value: fouriercos(1/(x^2+a^2), x, k) = sqrt(pi/2)*exp(-a*k)/a for a>0, k>0
+  name: Cosine transform of a Lorentzian
+value: fouriersin(x/(x^2+a^2), x, k) = sqrt(pi/2)*exp(-a*k) for a>0, k>0
+  name: Sine transform of $\frac{x}{x^2 + a^2}$
+value: fouriersin(1/x, x, k) = sqrt(pi/2) for k>0
+  name: Sine transform of $\frac{1}{x}$
+  note: The same for every $k > 0$: the integral of $\frac{\sin u}{u}$ is $\frac{\pi}{2}$.
+
+**Why two of them.** Integrating by parts gives, for a function that tends to 0 with its derivative,
+
+- $F_s[f''](k) = -k^2 F_s(k) + \sqrt{\frac{2}{\pi}}\,k\,f(0)$,
+- $F_c[f''](k) = -k^2 F_c(k) - \sqrt{\frac{2}{\pi}}\,f'(0)$.
+
+So for a problem on the half line where the value $f(0)$ is given, as a fixed temperature at the end of a rod, use the sine transform. Where the slope $f'(0)$ is given, as a fixed flow of heat, use the cosine transform.
+
+## The Mellin transform
+
+The integral usually exists only in a strip $a < \operatorname{Re} s < b$: near 0 the power $x^{s-1}$ must not be too large, near infinity $f$ must decay fast enough. The answer is valid in that strip.
+
+value: mellin(exp(-a*x), x, s) = gamma(s)/a^s for a>0, s>0
+  name: An exponential
+  words: Gamma function
+value: mellin(exp(-x^2), x, s) = gamma(s/2)/2 for s>0
+  name: A Gaussian
+value: mellin(1/(1+x), x, s) = pi/sin(pi*s) for 0<s<1
+  name: $\frac{1}{1 + x}$
+  words: reflection formula
+value: mellin(1/(1+x^2), x, s) = pi/(2*sin(pi*s/2)) for 0<s<2
+  name: $\frac{1}{1 + x^2}$
+
+**Rules.** The Mellin transform suits scaling, as the Fourier transform suits shifts. With $F = \mathcal{M}[f]$:
+
+- $f(ax)$, for $a > 0$, has the transform $a^{-s} F(s)$;
+- $x^c f(x)$ has the transform $F(s + c)$, in a shifted strip;
+- $f(x^p)$, for $p > 0$, has the transform $\frac{1}{p} F\!\left(\frac{s}{p}\right)$;
+- $f\!\left(\frac{1}{x}\right)$ has the transform $F(-s)$;
+- $x f'(x)$ has the transform $-s F(s)$, if the boundary terms vanish.
+
+The value at $s = n + 1$ is the moment $\int_0^{\infty} x^n f(x)\,dx$.
+
+## Worked examples
+
+example: fouriercos(exp(-2*x), x, k)
+  title: A cosine transform
+example: fouriersin(x*exp(-2*x^2), x, k)
+  title: A sine transform with a Gaussian
+example: fouriercos(1/(x^2+9), x, k)
+  title: A Lorentzian
+example: mellin(exp(-3*x), x, s)
+  title: A scaled exponential
+example: mellin(1/(1+x^6), x, s) for 0<s<6
+  title: A higher power
+  note: With $u = x^6$ this becomes $\frac{1}{1 + u}$, by the rule for $f(x^p)$.
+example: mellin(cos(2*x), x, s) for 0<s<1
+  title: A cosine
+  note: The integral converges only because the cosine oscillates.
+
+## Common mistakes
+
+- **The wrong one of the two.** For a given value at $x = 0$ the cosine transform leaves an unknown $f'(0)$ in the equation; the sine transform does not.
+- **Forgetting the strip.** $\mathcal{M}[\frac{1}{1 + x}](s) = \frac{\pi}{\sin \pi s}$ only for $0 < s < 1$. For other $s$ the integral diverges, even though the formula has a value.
+- **The factor in front.** Some books leave out $\sqrt{2/\pi}$ and put $\frac{2}{\pi}$ into the inverse.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Write the answer in $k$, for example sqrt(2/pi)*2/(4+k^2).
+
+exercise: fouriercos(exp(-{a}*x), x, k)
+  title: Cosine transform of an exponential
+  with: a = 1..7
+  hint: $\cos kx$ is the real part of $e^{ikx}$.
+exercise: fouriersin(exp(-{a}*x), x, k)
+  title: Sine transform of an exponential
+  with: a = 1..7
+  hint: $\sin kx$ is the imaginary part of $e^{ikx}$.
+exercise: fouriercos(exp(-{a}*x^2), x, k)
+  title: Cosine transform of a Gaussian
+  with: a = 1..5
+  hint: For an even function the cosine transform is the Fourier transform over the whole line.
+exercise: fouriercos(1/(x^2+{a}^2), x, k)
+  title: Cosine transform of a Lorentzian
+  with: a = 1..5
+  hint: The answer decays like $e^{-ak}$.
+
+## Further reading
+
+- NIST Digital Library of Mathematical Functions: [Integral transforms](https://dlmf.nist.gov/1.14), and [the Gamma function](https://dlmf.nist.gov/5.2).
+- On these pages: [[fourier-transform]], [[laplace-transform]].

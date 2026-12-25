@@ -1,0 +1,118 @@
+id: linear-equations
+title: Linear differential equations
+group: Differential equations
+order: 2
+short: Constant coefficients and the characteristic equation, forced oscillations and resonance, and variation of parameters.
+words: second order, homogeneous, inhomogeneous, characteristic equation, harmonic oscillator, damping, resonance, undetermined coefficients, variation of parameters, Wronskian, superposition, Euler Cauchy equation, boundary value problem, spring, RLC circuit
+keys: dsolve(y'' + |*y = 0, y(x)); dsolve(y'' + y = |, y(x), y(0)=0, y'(0)=0); solve(|, r)
+
+## Summary
+
+A **linear** equation of second order has the form $y'' + p(x)\,y' + q(x)\,y = r(x)$. It is **homogeneous** if $r = 0$.
+
+- Sums and multiples of solutions of the homogeneous equation are solutions again (**superposition**). Two independent ones, $y_1$ and $y_2$, give them all: $C_1 y_1 + C_2 y_2$.
+- For $r \ne 0$, add one solution $y_p$ of the full equation: $y = y_p + C_1 y_1 + C_2 y_2$.
+- Two starting values, $y(x_0)$ and $y'(x_0)$, fix the constants.
+
+For order $n$ the same holds with $n$ solutions and $n$ constants. You should know [[first-order-equations]].
+
+## Constant coefficients
+
+Try $y = e^{rx}$ in $y'' + b\,y' + c\,y = 0$. It is a solution if $r^2 + b\,r + c = 0$, the **characteristic equation**.
+
+- Two real roots: $C_1 e^{r_1 x} + C_2 e^{r_2 x}$.
+- A double root: $(C_1 + C_2 x)\,e^{rx}$.
+- Complex roots $\alpha \pm i\beta$: $e^{\alpha x} (C_1 \cos \beta x + C_2 \sin \beta x)$.
+
+value: dsolve(y'' + w^2*y = 0, y(x)) = C1*cos(w*x) + C2*sin(w*x) for w>0
+  name: Free oscillation
+  words: harmonic oscillator, spring, pendulum
+value: dsolve(y'' - k^2*y = 0, y(x)) = C1*exp(k*x) + C2*exp(-k*x) for k>0
+  name: Exponential growth and decay
+  note: Or $C_1 \cosh kx + C_2 \sinh kx$, with other constants.
+value: dsolve(y'' + 2*b*y' + w^2*y = 0, y(x)) = exp(-b*x)*(C1*cos(sqrt(w^2 - b^2)*x) + C2*sin(sqrt(w^2 - b^2)*x)) for w>b, b>0, w>0
+  name: Weak damping
+value: dsolve(y'' + 2*b*y' + b^2*y = 0, y(x)) = (C1 + C2*x)*exp(-b*x) for b>0
+  name: Critical damping
+  words: aperiodic limit, double root
+
+## A right side
+
+**Undetermined coefficients.** For polynomials, exponentials, sines, cosines and their products, try the same kind of function with unknown coefficients. If the trial function solves the homogeneous equation, multiply it by $x$, or by $x^2$ for a double root.
+
+**Variation of parameters** works for every right side. With $W = y_1 y_2' - y_2 y_1'$ (the **Wronskian**) one solution is $y_p = -y_1 \int \frac{y_2\,r}{W}\,dx + y_2 \int \frac{y_1\,r}{W}\,dx$.
+
+value: dsolve(y'' + w^2*y = cos(a*x), y(x), y(0)=0, y'(0)=0) = (cos(a*x) - cos(w*x))/(w^2 - a^2) for w>a, a>0, w>0
+  name: Forced oscillation
+  note: It holds for every $a \ne w$. The closer $a$ is to $w$, the larger the swings.
+value: dsolve(y'' + w^2*y = cos(w*x), y(x), y(0)=0, y'(0)=0) = x*sin(w*x)/(2*w) for w>0
+  name: Resonance
+  note: The force has the frequency of the free oscillation. The swings grow without end.
+
+## Other coefficients
+
+value: dsolve(x^2*y'' + x*y' - a^2*y = 0, y(x)) = C1*x^a + C2*x^(-a) for a>0
+  name: An Euler–Cauchy equation
+  words: equidimensional
+  note: For $x > 0$. For every equation $x^2 y'' + b\,x\,y' + c\,y = 0$, try $y = x^r$.
+functions: d(f(x)*d(g(x), x) - g(x)*d(f(x), x), x) = f(x)*d(d(g(x), x), x) - g(x)*d(d(f(x), x), x)
+  name: Derivative of the Wronskian
+  note: For two solutions of $y'' + p\,y' + q\,y = 0$ it follows that $W' = -p\,W$. So $W$ is either never 0 or always 0.
+
+With coefficients that depend on $x$ there is no general method. Some of these equations define new functions: $y'' = xy$ the Airy functions, $x^2 y'' + x y' + (x^2 - \nu^2)\,y = 0$ the Bessel functions.
+
+## How it works
+
+picture: plot([exp(-x/5)*cos(2*x), (1+2*x)*exp(-2*x), cos(2*x)], x, 0, 10)
+  note: An oscillator with weak damping, with critical damping and with none.
+
+**Where the term $x e^{rx}$ comes from.** Let two roots $r$ and $s$ move together. Then $\frac{e^{sx} - e^{rx}}{s - r}$ is a solution all the way, and its limit is the derivative of $e^{rx}$ with respect to $r$, which is $x e^{rx}$. Resonance has the same cause.
+
+## Worked examples
+
+example: dsolve(y'' - y' - 6*y = 0, y(x), y(0)=1, y'(0)=8)
+  title: Two real roots
+example: dsolve(y'' + 2*y' + 5*y = 0, y(x), y(0)=1, y'(0)=-1)
+  title: Complex roots
+example: dsolve(y'' + 3*y' + 2*y = 4*x, y(x))
+  title: Undetermined coefficients
+example: dsolve(y'' + y = cos(x), y(x), y(0)=1, y'(0)=0)
+  title: Resonance
+example: dsolve(y'' + y = 1/cos(x), y(x))
+  title: Variation of parameters
+example: dsolve(y'' + y = 0, y(x), y(0)=0, y(pi/2)=3)
+  title: Values at two ends
+
+## Common mistakes
+
+- **Fixing the constants too early.** Use the starting values on the whole solution, $y_p$ included.
+- **Forgetting the factor $x$** when the right side is itself a solution of the homogeneous equation.
+- **Reading $r(x)$ without dividing.** In the formula of variation of parameters, $y''$ must have the coefficient 1.
+- **Expecting a solution for values at two ends.** $y'' + y = 0$ with $y(0) = 0$ and $y(\pi) = 1$ has none, and with $y(\pi) = 0$ it has infinitely many.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Type the solution as you would for the solver, for example cos(2*x)+3*exp(-x).
+
+exercise: dsolve(y'' + {a}^2*y = 0, y(x), y(0)={b}, y'(0)={c})
+  title: Free oscillation
+  with: a = 2..5; b = 1..4; c = 1..6
+  hint: The value at 0 gives the factor of the cosine, the slope at 0 that of the sine.
+exercise: dsolve(y'' + {a}*y' = 0, y(x), y(0)={b}, y'(0)={c})
+  title: One root is zero
+  with: a = 1..5; b = -3..3; c = -4..4
+  hint: The root $r = 0$ belongs to a constant.
+exercise: dsolve(y'' - 2*{a}*y' + {a}^2*y = 0, y(x), y(0)=1, y'(0)={b})
+  title: A double root
+  with: a = 1..4; b = -3..5
+  hint: Try $(C_1 + C_2 x)\,e^{rx}$.
+exercise: dsolve(y'' + {a}^2*y = {b}*x, y(x), y(0)=0, y'(0)=0)
+  title: With a right side
+  with: a = 1..4; b = 1..6
+  hint: A multiple of $x$ solves the full equation. Then meet the starting values.
+
+## Further reading
+
+- OpenStax, Calculus Volume 3: [Second-order differential equations](https://openstax.org/books/calculus-volume-3/pages/7-introduction) and [Applications](https://openstax.org/books/calculus-volume-3/pages/7-3-applications).
+- NIST Digital Library of Mathematical Functions: [Differential equations](https://dlmf.nist.gov/1.13).
+- On these pages: [[systems-of-equations]].

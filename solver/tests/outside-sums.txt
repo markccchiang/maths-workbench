@@ -1,0 +1,52 @@
+# 50 standard sums from calculus and analysis courses, written by hand, not taken from a reference work.
+# Lines marked "dev" may be used while building; lines marked "final" are run only at the end.
+dev   sum(1/k^4, k, 1, oo)
+final sum(1/k^6, k, 1, oo)
+dev   sum((-1)^k/(2*k+1), k, 0, oo)
+final sum((-1)^(k+1)/k^2, k, 1, oo)
+dev   sum(1/(k*(k+1)), k, 1, oo)
+final sum(1/(k*(k+2)), k, 1, oo)
+dev   sum(k/2^k, k, 1, oo)
+final sum(k^2/2^k, k, 1, oo)
+dev   sum(x^k, k, 0, oo) for 0<x<1
+final sum(k*x^k, k, 1, oo) for 0<x<1
+dev   sum(x^k/k, k, 1, oo) for 0<x<1
+final sum((-1)^(k+1)*x^k/k, k, 1, oo) for 0<x<1
+dev   sum(1/k!, k, 0, oo)
+final sum(k/k!, k, 1, oo)
+dev   sum(k^3, k, 1, n)
+final sum(k*(k+1), k, 1, n)
+dev   sum(r^k, k, 0, n) for r>1
+final sum(k*r^k, k, 0, n) for r>1
+dev   sum(1/(4*k^2-1), k, 1, oo)
+final sum(1/(k^2-1/4), k, 1, oo)
+dev   sum(1/(k^2+1), k, 0, oo)
+final sum((-1)^k/(k^2+1), k, 0, oo)
+dev   sum(binomial(n, k), k, 0, n)
+final sum(k*binomial(n, k), k, 0, n)
+dev   sum(sin(k*x)/k, k, 1, oo) for 0<x<2*pi
+final sum(cos(k*x)/k, k, 1, oo) for 0<x<2*pi
+dev   sum((-1)^k*x^(2*k)/(2*k)!, k, 0, oo)
+final sum(x^(2*k+1)/(2*k+1)!, k, 0, oo)
+dev   sum(1/(2*k-1)^2, k, 1, oo)
+final sum(1/(2*k-1)^4, k, 1, oo)
+dev   sum(x^(2*k+1)/(2*k+1), k, 0, oo) for 0<x<1
+final sum((-1)^k*x^(2*k+1)/(2*k+1), k, 0, oo) for 0<x<1
+dev   sum(1/(k^2*(k+1)), k, 1, oo)
+final sum(1/(k*(k+1)*(k+2)), k, 1, oo)
+dev   sum(cos(k*x), k, 0, n)
+final sum(sin(k*x), k, 1, n)
+dev   sum(1/binomial(2*k, k), k, 1, oo)
+final sum(binomial(2*k, k)/4^k/(2*k-1), k, 1, oo)
+dev   sum(a^k/k!*k^2, k, 0, oo)
+final sum((k+1)*x^k, k, 0, oo) for 0<x<1
+dev   sum(log(1+1/k)-1/(k+1), k, 1, oo)
+final sum(1/k-log(1+1/k), k, 1, oo)
+dev   sum(1/k^s, k, 1, oo) for s>1
+final sum((-1)^(k+1)/k^s, k, 1, oo) for s>0
+dev   sum(1/(k*2^k), k, 1, oo)
+final sum(1/(k^2*2^k), k, 1, oo)
+dev   sum(k^2*x^k, k, 0, oo) for 0<x<1
+final sum(x^(3*k)/(3*k)!, k, 0, oo)
+dev   sum((2*k+1)/(k^2*(k+1)^2), k, 1, oo)
+final sum(1/((k+1)*(k+3)), k, 0, oo)

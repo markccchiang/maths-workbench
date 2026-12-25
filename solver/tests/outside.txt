@@ -1,0 +1,52 @@
+# 50 standard integrals from calculus, physics and probability, written by hand, not taken from a reference work.
+# Lines marked "dev" may be used while building; lines marked "final" are run only at the end.
+dev   int(1/(1+x^4), x, 0, oo)
+final int(1/(1+x^6), x, 0, oo)
+dev   int(x^2*exp(-x^2/2)/sqrt(2*pi), x, -oo, oo)
+final int(x^4*exp(-a*x^2), x, -oo, oo)
+dev   int(x^3/(exp(h*x/k)-1), x, 0, oo) for h>0, k>0
+final int(x^2/(exp(x)+1), x, 0, oo)
+dev   int(ln(1+x)/(1+x^2), x, 0, 1)
+final int(ln(1+x^2)/(1+x^2), x, 0, oo)
+dev   int(1/(1+tan(x)^sqrt(2)), x, 0, pi/2)
+final int(sin(x)^3/(sin(x)^3+cos(x)^3), x, 0, pi/2)
+dev   int(x*sin(x)/(1+cos(x)^2), x, 0, pi)
+final int(ln(sin(x))*ln(cos(x)), x, 0, pi/2)
+dev   int(exp(-x)*sin(x)/x, x, 0, oo)
+final int((exp(-a*x)-exp(-b*x))/x, x, 0, oo)
+dev   int(sin(x)^3/x^3, x, 0, oo)
+final int(sin(x)^4/x^4, x, 0, oo)
+dev   int(1/(a+b*cos(x)), x, 0, 2*pi) for a>b, b>0
+final int(1/(a+b*cos(x))^2, x, 0, pi) for a>b, b>0
+dev   int(cos(x)/(x^2+a^2), x, -oo, oo)
+final int(x*sin(k*x)/(x^2+a^2)^2, x, 0, oo)
+dev   int(exp(-x^2)*cos(2*b*x), x, -oo, oo)
+final int(exp(-x^2-a^2/x^2), x, 0, oo)
+dev   int(ln(x)^2/(1+x^2), x, 0, oo)
+final int(ln(x)/(x^2+a^2), x, 0, oo)
+dev   int(sqrt(tan(x)), x, 0, pi/2)
+final int(x/tan(x), x, 0, pi/2)
+dev   int(x^2/sinh(x)^2, x, 0, oo)
+final int(x/sinh(x), x, 0, oo)
+dev   int(1/cosh(x)^4, x, -oo, oo)
+final int(cos(a*x)/cosh(x), x, -oo, oo)
+dev   int(x^5*(1-x)^3, x, 0, 1)
+final int((1-x^3)^(1/3), x, 0, 1)
+dev   int(sqrt(r^2-x^2), x, 0, r) for r>0
+final int(x^2*sqrt(r^2-x^2), x, -r, r) for r>0
+dev   int(1/((x+1)*sqrt(x)), x, 0, oo)
+final int(1/((x^2+1)*(x^2+4)), x, 0, oo)
+dev   int(arctan(x)/(x*(1+x^2)), x, 0, oo)
+final int((arctan(p*x)-arctan(q*x))/x, x, 0, oo) for p>0, q>0
+dev   int(ln(1-x)*ln(x), x, 0, 1)
+final int(ln(1-x)/x, x, 0, 1)
+dev   int(ln(1+x)/x, x, 0, 1)
+final int((x-1)/ln(x), x, 0, 1)
+dev   int(exp(-x)*ln(x), x, 0, oo)
+final int(exp(-x)*ln(x)^2, x, 0, oo)
+dev   int(exp(-s*x)*J(0,x), x, 0, oo) for s>0
+final int(x*exp(-x^2)*J(0,2*x), x, 0, oo)
+dev   int(exp(cos(x)), x, 0, 2*pi)
+final int(exp(cos(x))*cos(sin(x)), x, 0, 2*pi)
+dev   int(sin(x^2), x, 0, oo)
+final int(x*cos(x^3), x, 0, oo)

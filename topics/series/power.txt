@@ -1,0 +1,112 @@
+id: power-series
+title: Power series and Taylor series
+group: Limits and series
+order: 3
+short: Functions as endless polynomials: the Taylor series, where it converges, and what it is good for.
+words: Taylor, Maclaurin, power series, radius of convergence, interval of convergence, remainder, Lagrange, approximation, expansion, binomial series, analytic
+keys: taylor(|, x, 0, 6); converges(|, k, 0, oo, x); sum(|*x^k, k, 0, oo)
+
+## Summary
+
+A **power series** about $c$ is $\sum_{k=0}^{\infty} a_k (x - c)^k$. It converges absolutely for $|x - c| < R$ and diverges for $|x - c| > R$. $R$ is the **radius of convergence**, from 0 to $\infty$. At the two ends $x = c \pm R$ anything can happen, and each must be tested by itself.
+
+The **Taylor series** of a function $f$ about $c$ is the power series with $a_k = \frac{f^{(k)}(c)}{k!}$. With $c = 0$ it is also called the Maclaurin series.
+
+You should know [[convergence-tests]].
+
+## Series to remember
+
+value: sum(x^k, k, 0, oo) = 1/(1-x) for 0<x<1
+  name: Geometric series
+  note: For $|x| < 1$.
+value: sum(x^k/k!, k, 0, oo) = exp(x) for x>0
+  name: Exponential function
+  note: For every $x$.
+value: sum((-1)^k*x^(2*k+1)/(2*k+1)!, k, 0, oo) = sin(x) for x>0
+  name: Sine
+  note: For every $x$. Only odd powers, as the sine is odd.
+value: sum((-1)^k*x^(2*k)/(2*k)!, k, 0, oo) = cos(x) for x>0
+  name: Cosine
+  note: For every $x$.
+value: sum((-1)^(k+1)*x^k/k, k, 1, oo) = log(1+x) for 0<x<1
+  name: Logarithm
+  note: For $-1 < x \le 1$.
+value: sum((-1)^k*x^(2*k+1)/(2*k+1), k, 0, oo) = atan(x) for 0<x<1
+  name: Arctangent
+  words: Gregory, Leibniz, pi
+  note: For $-1 \le x \le 1$. At $x = 1$ it gives $\frac{\pi}{4} = 1 - \frac{1}{3} + \frac{1}{5} - \dots$
+value: sum(x^(2*k)/(2*k)!, k, 0, oo) = cosh(x) for x>0
+  name: Hyperbolic cosine
+  note: For every $x$.
+value: sum((k+1)*x^k, k, 0, oo) = 1/(1-x)^2 for 0<x<1
+  name: Derivative of the geometric series
+  note: For $|x| < 1$, by differentiating term by term.
+
+**Binomial series.** For every real $p$ and $|x| < 1$: $(1 + x)^p = 1 + px + \frac{p(p-1)}{2} x^2 + \dots$ For whole $p \ge 0$ it ends, and is the binomial theorem.
+
+## How it works
+
+**Where the coefficients come from.** Differentiate $\sum a_k (x - c)^k$ exactly $k$ times and put $x = c$. All terms but one vanish, and $k!\,a_k$ is left.
+
+**The error.** If you stop after the power $n$, the rest is $\frac{f^{(n+1)}(\xi)}{(n+1)!} (x - c)^{n+1}$ for some $\xi$ between $c$ and $x$ (Lagrange). Bound the derivative, and you have a bound for the error.
+
+**Inside the radius everything is allowed.** There you can differentiate and integrate term by term, and multiply two series like polynomials. $R$ stays the same when you differentiate or integrate, but an end of the interval may be gained or lost.
+
+**New series from old ones.** Substituting is nearly always shorter than taking derivatives. For $e^{-x^2}$ put $-x^2$ into the series of $e^x$.
+
+picture: plot([sin(x), x, x-x^3/6, x-x^3/6+x^5/120], x, -5, 5)
+  note: The sine and its Taylor polynomials up to the powers 1, 3 and 5. Each further term follows the curve a little longer.
+
+## Worked examples
+
+example: taylor(exp(x)*cos(x), x, 0, 4)
+  title: A product
+example: taylor(ln(x), x, 1, 4)
+  title: About a point other than zero
+example: converges(x^k/k, k, 1, oo, x)
+  title: An interval with one end
+example: converges((x-1)^k/(2^k*k^2), k, 1, oo, x)
+  title: An interval with both ends
+example: converges(x^k/k!, k, 0, oo, x)
+  title: Converges everywhere
+example: converges(k!*x^k, k, 0, oo, x)
+  title: Converges at one point only
+
+## Common mistakes
+
+- **Forgetting the ends.** The ratio test decides nothing at $x = c \pm R$. Put both values in and use another test.
+- **Using a series outside its interval.** The series of $\ln(1 + x)$ does not give $\ln 3$ at $x = 2$: it diverges there.
+- **The radius of $x^{2k}$.** For $\sum \frac{x^{2k}}{4^k}$ the condition is $\frac{x^2}{4} < 1$, so $R = 2$ and not 4.
+- **Taking convergence for equality.** A Taylor series can converge to something else than the function. For $e^{-1/x^2}$, with the value 0 at 0, every coefficient is 0.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Type your answer as you would for the solver, for example 1-2*x^2 or 3/2.
+
+exercise: converges(x^k/({a}^k*k), k, 1, oo, x)
+  title: Radius of convergence
+  ask: What is the radius of convergence?
+  with: a = 2..9
+  pick: radius
+  hint: The ratio of neighbouring terms tends to $\frac{|x|}{a}$, with $a$ the number below.
+exercise: converges(({a}*x-{b})^k/k^2, k, 1, oo, x)
+  title: Another radius
+  ask: What is the radius of convergence?
+  with: a = 2..7; b = 1..5
+  pick: radius
+  hint: Write $ax - b = a\left(x - \frac{b}{a}\right)$.
+exercise: taylor(1/(1+{a}*x), x, 0, 3)
+  title: From the geometric series
+  ask: Up to the power 3.
+  with: a = 2..7
+  hint: Put $-ax$ into $\frac{1}{1 - x} = 1 + x + x^2 + \dots$
+exercise: taylor(x*exp({a}*x), x, 0, 4)
+  title: From the exponential series
+  ask: Up to the power 4.
+  with: a = 2..6
+  hint: Write the series of $e^{ax}$ up to the power 3, and multiply by $x$.
+
+## Further reading
+
+- OpenStax, Calculus Volume 2: [Power series](https://openstax.org/books/calculus-volume-2/pages/6-introduction).
+- NIST Digital Library of Mathematical Functions: [Calculus of one variable](https://dlmf.nist.gov/1.4) and [Elementary functions](https://dlmf.nist.gov/4).

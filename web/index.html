@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths Workbench</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="vendor/katex.min.css"><link rel="stylesheet" href="app.css">
+<script>try{document.documentElement.dataset.theme=localStorage.grTheme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script></head>
+<body>
+<header class="top">
+  <button class="ic" id="menu" aria-label="Contents" aria-expanded="true">☰</button>
+  <a class="brand" href="#"><img src="logo.svg" alt="" width="28" height="28"><span>Maths Workbench</span></a>
+  <button class="find" id="open" type="button"><span>Search formulas, topics, commands</span><kbd>/</kbd></button>
+  <a class="solve" id="solve" href="#solve">Solver</a>
+  <button class="ic" id="theme" aria-label="Switch light or dark theme" title="Light or dark">◐</button>
+</header>
+<div class="shell"><nav id="toc" aria-label="Contents"></nav><main id="main" tabindex="-1"></main></div>
+<dialog id="search" aria-label="Search">
+  <div class="sbox"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="product rule, curl, Fourier, limit" aria-label="Search"><button class="ic" id="close" aria-label="Close search">✕</button></div>
+  <div class="filters"><span id="count" role="status"></span></div>
+  <div id="hits"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="vendor/katex.min.js"></script><script src="base.js"></script><script src="app.js"></script><script src="plot.js"></script><script src="edition.js"></script><script src="solve.js"></script><script src="arch.js"></script><script src="help.js"></script><script src="answer.js"></script><script src="topic.js"></script><script src="topics.js"></script><script>GR.start()</script>
+</body></html>

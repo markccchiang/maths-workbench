@@ -1,0 +1,93 @@
+id: surface-integrals
+title: Surface integrals and flux
+group: Vector calculus
+order: 3
+short: Areas of curved surfaces, and how much of a field passes through them.
+words: flux integral, surface area, normal vector, area element, oriented surface, parametrized surface
+keys: surfint([|], z=x^2+y^2, x^2+y^2<1); surfint(1, |, x^2+y^2<1); flux([|], x^2+y^2+z^2<1)
+
+## Summary
+
+A surface integral adds up small pieces of a surface. For a function the pieces are its value times the area of the piece; with the function 1 the result is the **area**. For a field $\mathbf{F}$ only the part at right angles to the surface counts,
+and the result is the **flux**: the amount that passes through per unit of time, if $\mathbf{F}$ is the velocity of a fluid of density 1.
+
+A surface has two sides. The sign of the flux depends on which of them is chosen as the positive one.
+
+You should know double integrals and the cross product.
+
+On this page $S$ is a smooth surface $\mathbf{r}(u, v)$. The derivatives of $\mathbf{r}$ in $u$ and $v$ are written $\mathbf{r}_u$ and $\mathbf{r}_v$.
+
+## Calculating
+
+integral: surface(F, S) = overuv(dot(F, cross(ru, rv)))
+  name: Flux through a surface
+  words: normal vector
+  note: Counted positive in the direction of $\mathbf{r}_u \times \mathbf{r}_v$. Exchanging $u$ and $v$ changes the sign.
+  try: surfint([x,y,z], [cos(u)*sin(v), sin(u)*sin(v), cos(v)], (v,0,pi/2), (u,0,2*pi))
+integral: area(f, S) = overuv(f*norm(cross(ru, rv)))
+  name: Function over a surface
+  words: area element
+  try: surfint(z, z=sqrt(x^2+y^2), x^2+y^2<1)
+integral: area(1, S) = overuv(norm(cross(ru, rv)))
+  name: Area of a surface
+  words: surface area
+  try: surfint(1, z=x^2+y^2, x^2+y^2<1)
+
+For the graph $z = g(x, y)$, with $x$ and $y$ as parameters, $\mathbf{r}_x \times \mathbf{r}_y = \left(-\frac{\partial g}{\partial x}, -\frac{\partial g}{\partial y}, 1\right)$. It points upwards, and its length is $\sqrt{1 + \left(\frac{\partial g}{\partial x}\right)^2 + \left(\frac{\partial g}{\partial y}\right)^2}$.
+
+## Values to remember
+
+value: surfint(1, [a*sin(u)*cos(v), a*sin(u)*sin(v), a*cos(u)], (u,0,pi), (v,0,2*pi)) = 4*pi*a^2 for a>0
+  name: Area of a sphere
+value: surfint(1, [a*cos(u), a*sin(u), v], (u,0,2*pi), (v,0,h)) = 2*pi*a*h for a>0, h>0
+  name: Side of a cylinder
+value: surfint(1, [v*cos(u), v*sin(u), b*v], (u,0,2*pi), (v,0,a)) = pi*a^2*sqrt(1+b^2) for a>0, b>0
+  name: Side of a cone
+  note: With radius $a$ and height $a b$.
+value: flux([x/(x^2+y^2+z^2)^(3/2), y/(x^2+y^2+z^2)^(3/2), z/(x^2+y^2+z^2)^(3/2)], x^2+y^2+z^2<a^2) = 4*pi for a>0
+  name: Flux of the inverse square field
+  words: Gauss's law, Coulomb, gravity, point charge
+  note: The same for every radius.
+
+## How it works
+
+**The area of a small piece.** A small rectangle with sides $du$ and $dv$ becomes a small parallelogram on the surface, with sides $\mathbf{r}_u\,du$ and $\mathbf{r}_v\,dv$. The cross product of the two is at right angles to the surface, and its length is the area of the parallelogram. So one vector gives both the direction and the size of the piece.
+
+**Flux.** A flow along the surface passes nothing through it. Only the part of $\mathbf{F}$ along the normal counts, which is what the dot product with $\mathbf{r}_u \times \mathbf{r}_v$ picks out.
+
+## Worked examples
+
+example: surfint(1, z=x^2+y^2, x^2+y^2<1)
+  title: Area of a bowl
+example: surfint([x, y, z], z=1-x^2-y^2, x^2+y^2<1)
+  title: Flux upwards through a dome
+example: surfint(x^2, [cos(u), sin(u), v], (u,0,2*pi), (v,0,1))
+  title: A function over a cylinder
+example: flux([x, y, z], x^2+y^2+z^2<1)
+  title: Flux out of a ball
+  note: The surface is closed here, so the theorem of Gauss gives the flux by an easier integral; see [[integral-theorems]].
+
+## Common mistakes
+
+- **Leaving out the area factor.** $\iint f\,dS$ is not $\iint f\,du\,dv$. The factor $|\mathbf{r}_u \times \mathbf{r}_v|$ belongs to it.
+- **Dividing by the length for the flux.** In $\mathbf{F} \cdot (\mathbf{r}_u \times \mathbf{r}_v)$ the vector is used as it is. Making it a unit vector is only right if the area factor is multiplied back.
+- **Not saying which side.** "The flux through the surface" has a sign only after a direction is chosen. For closed surfaces it is outwards by custom.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Your answer is compared by numbers, so $\frac{1}{2}$, 0.5 and 2/4 are the same. Type it as you would for the solver, for example x^2*y/2 or 3*pi/4.
+
+exercise: surfint(1, z={a}*x + {b}*y + {c}, x^2+y^2<{d}^2)
+  title: Area of a slanted disc
+  with: a = 1..3; b = -3..3; c = 1..5; d = 1..4
+  hint: The area factor $\sqrt{1 + \left(\frac{\partial z}{\partial x}\right)^2 + \left(\frac{\partial z}{\partial y}\right)^2}$ is constant. So it multiplies the area of the disc below.
+exercise: surfint([{a}*x, {b}*y, z], z=x^2+y^2, x^2+y^2<1)
+  title: Flux upwards through a bowl
+  with: a = 1..4; b = 1..4
+  hint: The normal is $\left(-2x, -2y, 1\right)$. Use polar coordinates for the double integral.
+
+## Further reading
+
+- OpenStax, Calculus Volume 3: [Surface integrals](https://openstax.org/books/calculus-volume-3/pages/6-6-surface-integrals).
+- MIT OpenCourseWare: [Multivariable calculus](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/). Lectures, notes and exams.
+- On these pages: [[integral-theorems]] for closed surfaces.

@@ -1,0 +1,131 @@
+id: curves
+title: Curves: curvature, torsion, the Frenet frame, tangents and evolutes
+group: Vector calculus
+order: 6
+short: How sharply a curve bends and how it twists out of its plane, the unit vectors T, N and B that move along it, its length, the lines and planes it has at a point, the circle of curvature and the evolute.
+words: differential geometry, curvature, radius of curvature, torsion, Frenet frame, Frenet–Serret, moving trihedron, unit tangent, principal normal, binormal, osculating plane, normal plane, rectifying plane, tangent line, normal line, binormal line, tangent plane, centre of curvature, circle of curvature, osculating circle, evolute, arc length, helix
+keys: curvature([|], t); curvatureradius(|, x); torsion([|], t); frenet([|], t); arclength([|], t, 0, 1); tangentline(|, x, 1); osculatingplane([|], t, 1); tangentplane(|, [1, 1, 1]); evolute([|], t)
+
+## Summary
+
+A curve $\mathbf{r}(t)$ is followed with the velocity $\mathbf{r}'(t)$. Its **curvature** $\kappa$ tells how fast the direction turns, per unit of length: a line has $\kappa = 0$, a circle of radius $a$ has $\kappa = 1/a$ everywhere. The **radius of curvature** $R = 1/\kappa$ is the radius of the circle that fits the curve best at the point.
+
+A curve in space can also twist out of the plane it bends in. The **torsion** $\tau$ measures that; a plane curve has $\tau = 0$.
+
+At each point three unit vectors, at right angles to each other, move along with the curve: the **tangent** $\mathbf{T}$, the **principal normal** $\mathbf{N}$ towards the inside of the bend, and the **binormal** $\mathbf{B} = \mathbf{T} \times \mathbf{N}$. Together they are the **Frenet frame**.
+
+You should know derivatives of vector functions, and the cross product. The [[line-integrals]] page uses the same description of a curve.
+
+## The formulas
+
+With $\mathbf{r}'$, $\mathbf{r}''$, $\mathbf{r}'''$ the derivatives in the parameter:
+
+- $\kappa = \dfrac{|\mathbf{r}' \times \mathbf{r}''|}{|\mathbf{r}'|^3}$ and $R = \dfrac{1}{\kappa}$
+- $\tau = \dfrac{(\mathbf{r}' \times \mathbf{r}'') \cdot \mathbf{r}'''}{|\mathbf{r}' \times \mathbf{r}''|^2}$
+- $\mathbf{T} = \dfrac{\mathbf{r}'}{|\mathbf{r}'|}$, $\mathbf{B} = \dfrac{\mathbf{r}' \times \mathbf{r}''}{|\mathbf{r}' \times \mathbf{r}''|}$, $\mathbf{N} = \mathbf{B} \times \mathbf{T}$
+- for a plane curve, $\kappa = \dfrac{|x' y'' - y' x''|}{(x'^2 + y'^2)^{3/2}}$, and for a graph $y = f(x)$, $\kappa = \dfrac{|f''|}{(1 + f'^2)^{3/2}}$
+- for a curve $F(x, y) = 0$, $\kappa = \dfrac{|F_{yy} F_x^2 - 2 F_{xy} F_x F_y + F_{xx} F_y^2|}{(F_x^2 + F_y^2)^{3/2}}$
+- the length from $t = a$ to $t = b$ is $\int_a^b |\mathbf{r}'(t)|\,dt$
+
+None of these depends on how fast the curve is followed: another parameter gives the same values.
+
+At a point $\mathbf{r}_0$ of the curve:
+
+- the **tangent line** goes along $\mathbf{T}$, the **principal normal** along $\mathbf{N}$ and the **binormal** along $\mathbf{B}$; a line through $(x_0, y_0, z_0)$ along $(a, b, c)$ is $\dfrac{x - x_0}{a} = \dfrac{y - y_0}{b} = \dfrac{z - z_0}{c}$, with $x = x_0$ where $a = 0$
+- the **normal plane** is at right angles to $\mathbf{T}$, the **osculating plane** (the plane the curve bends in) to $\mathbf{B}$, and the **rectifying plane** to $\mathbf{N}$; the plane through $\mathbf{r}_0$ at right angles to $\mathbf{n}$ is $\mathbf{n} \cdot (\mathbf{r} - \mathbf{r}_0) = 0$
+- in the plane, the tangent line of $F(x, y) = 0$ is $F_x (x - x_0) + F_y (y - y_0) = 0$, and the normal line goes along $(F_x, F_y)$
+- the **centre of curvature** is $\mathbf{r}_0 + R\,\mathbf{N}$, and the **circle of curvature** has this centre and the radius $R$; for a plane curve the centre is $\left(x - \dfrac{y'(x'^2 + y'^2)}{x' y'' - y' x''},\ y + \dfrac{x'(x'^2 + y'^2)}{x' y'' - y' x''}\right)$
+- the **evolute** is the curve of all the centres of curvature
+- a surface $F(x, y, z) = 0$ has the **tangent plane** $\nabla F \cdot (\mathbf{r} - \mathbf{r}_0) = 0$ and the **normal line** along $\nabla F$; where two surfaces $F = 0$ and $G = 0$ meet, the curve goes along $\nabla F \times \nabla G$
+
+## Values to remember
+
+value: curvature([a*cos(t), a*sin(t)], t) = 1/a for a>0
+  name: A circle of radius a
+value: curvature([a*cos(t), a*sin(t), b*t], t) = a/(a^2+b^2) for a>0, b>0
+  name: A helix
+  words: screw line
+value: torsion([a*cos(t), a*sin(t), b*t], t) = b/(a^2+b^2) for a>0, b>0
+  name: The torsion of a helix
+  note: Both are constant along a helix; the helix is the only curve with this property apart from circles and lines.
+value: curvature(x^2, x, 0) = 2
+  name: A parabola at its vertex
+value: curvature([t, 2*t, 3*t], t) = 0
+  name: A straight line
+value: arclength(cosh(x), x, 0, 1) = sinh(1)
+  name: A hanging chain
+  words: catenary
+
+## How it works
+
+**Why the curvature formula.** Followed at unit speed, the curve has $|\mathbf{T}'| = \kappa$. At any speed $v = |\mathbf{r}'|$ the acceleration splits as $\mathbf{r}'' = v'\,\mathbf{T} + \kappa v^2\,\mathbf{N}$. In $\mathbf{r}' \times \mathbf{r}''$ the part along $\mathbf{T}$ drops out, which leaves $\kappa v^3\,\mathbf{B}$. That gives both $\kappa$ and $\mathbf{B}$.
+
+**The Frenet–Serret formulas.** At unit speed, $\mathbf{T}' = \kappa \mathbf{N}$, $\mathbf{N}' = -\kappa \mathbf{T} + \tau \mathbf{B}$ and $\mathbf{B}' = -\tau \mathbf{N}$. The curvature and the torsion, as functions of the length along the curve, fix the curve up to its place and turning in space.
+
+**Lines and planes for a curve given by equations.** Where two surfaces meet, the curve has the direction $\mathbf{V} = \nabla F \times \nabla G$ at each of its points, so $\mathbf{r}' = \mathbf{V}$ follows it. Its derivative along the curve, $\mathbf{r}'' = (\mathbf{V} \cdot \nabla)\mathbf{V}$, gives $\mathbf{B}$ and $\mathbf{N}$ by the formulas above, without solving the equations for a parameter. A plane curve $F(x, y) = 0$ is followed by $\mathbf{V} = (F_y, -F_x)$ in the same way.
+
+**Any multiple of an equation.** $x + 4y + 12z = 114$ and $2x + 8y + 24z = 228$ are the same plane, so the solver's check compares the plane itself, not its numbers. In the same way, a line may be written with any direction $(a, b, c)$ along it and any point on it.
+
+**The sign of the torsion.** $\tau > 0$ when the curve twists like a right-handed screw. Some books give the radius of torsion $1/\tau$ as a positive length; the solver keeps the sign.
+
+## Worked examples
+
+example: curvature([cos(t), sin(t), t], t)
+  title: Curvature of a helix
+example: torsion([t, t^2, t^3], t)
+  title: Torsion of the twisted cubic
+example: frenet([1-cos(t), sin(t), t], t, pi/2)
+  title: The Frenet frame at a point
+example: curvature(x^2/a^2 + y^2/b^2 = 1, [a, 0])
+  title: An ellipse at the end of its axis
+  note: The curve is given by an equation, so the formula with the partial derivatives of $F$ is used.
+example: curvatureradius(x^3, x)
+  title: Radius of curvature of a cubic
+example: arclength([t^2, t^3], t, 0, 1)
+  title: Length of a semicubical parabola
+example: tangentline(x^3+y^2+2*x-6=0, [-1, 3])
+  title: The tangent line of a curve given by an equation
+example: osculatingplane([t, t^2, t^3], t, 2)
+  title: The osculating plane of the twisted cubic
+example: tangentline([x^2+y^2+z^2=25, x+z=5], [2, 2*sqrt(3), 3])
+  title: The tangent where a sphere and a plane meet
+  note: The curve is not given by a parameter. It goes along the cross product of the two normals.
+example: tangentplane(z = x^2 + y^2, [1, -2, 5])
+  title: The tangent plane of a paraboloid
+example: osculatingcircle(exp(x), x, 0)
+  title: The circle of curvature of $y = e^x$
+example: evolute([a*cos(t), b*sin(t)], t)
+  title: The evolute of an ellipse
+  note: The centres of curvature trace an astroid stretched along the axes, $(aX)^{2/3} + (bY)^{2/3} = (a^2 - b^2)^{2/3}$.
+
+## Common mistakes
+
+- **Dividing by $|\mathbf{r}'|$ only once.** The curvature has $|\mathbf{r}'|^3$ below; a curve followed twice as fast must keep the same curvature.
+- **Using $|f''|$ alone for a graph.** That is the curvature only where $f' = 0$; elsewhere it needs $(1 + f'^2)^{3/2}$ below.
+- **A normal for a straight piece.** Where $\mathbf{r}' \times \mathbf{r}'' = 0$ the curve does not bend, and $\mathbf{N}$, $\mathbf{B}$ and $\tau$ do not exist there, as on the line $(t, 2t, 3t)$.
+- **The normal plane for the osculating plane.** The normal plane is at right angles to the tangent, and the curve crosses it. The osculating plane holds the tangent: the curve bends in it.
+- **A tangent line from $f'$ alone where it is infinite.** At a point where the tangent is vertical, as $y = \sqrt[3]{x - 1}$ at $x = 1$, the slope does not exist. The curve written as $y^3 = x - 1$ gives the tangent $x = 1$ by $F_x (x - x_0) + F_y (y - y_0) = 0$.
+- **Polar curves.** A curve $r = f(\varphi)$ is the curve $(f(\varphi)\cos\varphi,\ f(\varphi)\sin\varphi)$ with the parameter $\varphi$, as in `curvature([(1+cos(phi))*cos(phi), (1+cos(phi))*sin(phi)], phi)`.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Your answer is compared by numbers, so $\frac{1}{2}$, 0.5 and 2/4 are the same. Type it as you would for the solver, for example 2/5 or sqrt(2)/4.
+
+exercise: curvature({a}*x^2 + {b}*x, x, 0)
+  title: Curvature of a parabola
+  with: a = 1..5; b = -3..3
+  hint: Here $f'(0) = b$ and $f''(0) = 2a$; put them into $|f''|/(1 + f'^2)^{3/2}$.
+exercise: curvature([{a}*cos(t), {a}*sin(t), {b}*t], t)
+  title: Curvature of a helix
+  with: a = 1..5; b = 1..5
+  hint: $|\mathbf{r}'|$ is constant here, and so is $|\mathbf{r}' \times \mathbf{r}''|$.
+exercise: torsion([{a}*cos(t), {a}*sin(t), {b}*t], t)
+  title: Torsion of a helix
+  with: a = 1..5; b = 1..5
+  hint: $\mathbf{r}'''$ is $\mathbf{r}'$ turned back and without its $z$ part; work out $(\mathbf{r}' \times \mathbf{r}'') \cdot \mathbf{r}'''$.
+
+## Further reading
+
+- OpenStax, Calculus Volume 3: [Arc length and curvature](https://openstax.org/books/calculus-volume-3/pages/3-3-arc-length-and-curvature).
+- MIT OpenCourseWare: [Multivariable calculus](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/). Lectures, notes and exams.
+- On these pages: [[line-integrals]] uses the same curves, with the length as the line integral of 1.

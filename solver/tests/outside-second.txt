@@ -1,0 +1,70 @@
+# 60 new problems with reference answers, weighted to what the older sets test least: integrals with letters, sums, and
+# systems of equations. Written on 2026-12-19 after the harmonic sums (commit 17e7313) and committed, with its scorer
+# (tests/run_reference.py), before the solver was run on any of them. The references were worked out by hand and checked
+# with mpmath alone. Written by the solver's author, so independent of the code, not of the person. Run once: 59 solved,
+# 58 agree with the reference, 38 with steps, 58 readable. Only the sum of 1/(k*(k+4)) was in an older set too.
+# -- definite integrals with letters
+final int(exp(-a*x)*sin(b*x)/x, x, 0, oo) => atan(b/a)
+final int(ln(1+a^2*x^2)/(1+b^2*x^2), x, 0, oo) => pi*ln(1+a/b)/b
+final int(x^2/((x^2+a^2)*(x^2+b^2)), x, 0, oo) => pi/(2*(a+b))
+final int(exp(-a*x^2-b/x^2), x, 0, oo) => sqrt(pi/a)*exp(-2*sqrt(a*b))/2
+final int((exp(-a*x)-exp(-b*x))^2/x^2, x, 0, oo) => 2*a*ln(2*a)+2*b*ln(2*b)-2*(a+b)*ln(a+b)
+final int(cos(a*x)/(x^2+b^2)^2, x, 0, oo) => pi*(1+a*b)*exp(-a*b)/(4*b^3)
+final int(x^(a-1)/(1+x^b), x, 0, oo) for b>a => pi/(b*sin(pi*a/b))
+final int(sqrt(x*(a-x)), x, 0, a) => pi*a^2/8
+final int(x*exp(-a*x)*sin(b*x), x, 0, oo) => 2*a*b/(a^2+b^2)^2
+final int(1/(a^2+x^2)^(3/2), x, 0, b) => b/(a^2*sqrt(a^2+b^2))
+final int(ln(x)/(x+a)^2, x, 0, oo) => ln(a)/a
+final int(1/sqrt(a+b*x), x, 0, c) => 2*(sqrt(a+b*c)-sqrt(a))/b
+final int(x^m*ln(x), x, 0, 1) => -1/(m+1)^2
+final int(sin(a*x)^2/x^2, x, 0, oo) => pi*a/2
+# -- indefinite integrals with letters
+final int(exp(a*x)*cos(b*x), x) => exp(a*x)*(a*cos(b*x)+b*sin(b*x))/(a^2+b^2)
+final int(1/(x*sqrt(x^2+a^2)), x) => -asinh(a/x)/a
+final int(x/(a*x+b)^2, x) => ln(a*x+b)/a^2+b/(a^2*(a*x+b))
+final int(x^2/(x^2+a^2), x) => x-a*atan(x/a)
+final int(1/(a*exp(x)+b), x) => (x-ln(a*exp(x)+b))/b
+final int(sqrt(a^2+x^2), x) => x*sqrt(a^2+x^2)/2+a^2*asinh(x/a)/2
+final int(x*atan(a*x), x) => (x^2+1/a^2)*atan(a*x)/2-x/(2*a)
+final int(ln(x^2+a^2), x) => x*ln(x^2+a^2)-2*x+2*a*atan(x/a)
+# -- sums
+final sum(1/(k*(k+4)), k, 1, oo) => 25/48
+final sum((k^2+1)/5^k, k, 1, oo) => 23/32
+final sum((-1)^k/(2*k+1)^3, k, 0, oo) => pi^3/32
+final sum(1/(16*k^2-1), k, 1, oo) => 1/2-pi/8
+final sum(k*(k+1)*x^k, k, 1, oo) for 0<x<1 => 2*x/(1-x)^3
+final sum(cos(k*x)/2^k, k, 0, oo) => (4-2*cos(x))/(5-4*cos(x))
+final sum(x^k/(k+1), k, 0, oo) for 0<x<1 => -ln(1-x)/x
+final sum(1/(k!*(k+2)), k, 0, oo) => 1
+final sum(k^3/k!, k, 1, oo) => 5*e
+final sum(1/((2*k-1)*(2*k+1)*(2*k+3)), k, 1, oo) => 1/12
+final sum(binomial(n,k)^2, k, 0, n) => binomial(2*n,n)
+final sum(binomial(n,k)/(k+1), k, 0, n) => (2^(n+1)-1)/(n+1)
+final sum(k*k!, k, 1, n) => (n+1)!-1
+final sum(1/(sqrt(k)+sqrt(k+1)), k, 1, n) => sqrt(n+1)-1
+final sum((-1)^k*k^2, k, 1, n) => (-1)^n*n*(n+1)/2
+final sum(k/(k^4+k^2+1), k, 1, oo) => 1/2
+final sum(1/(k*(2*k+1)), k, 1, oo) => 2-2*ln(2)
+final sum(atan(1/(k^2+k+1)), k, 0, oo) => pi/2
+final sum((-1)^(k+1)/(k*(k+1)), k, 1, oo) => 2*ln(2)-1
+final sum(exp(-a*k)*sin(b*k), k, 1, oo) => exp(-a)*sin(b)/(1-2*exp(-a)*cos(b)+exp(-2*a))
+# -- systems of equations
+final solve([x^2+y^2=10, x+2*y=5], [x, y]) => {(3,1),(-1,3)}
+final solve([x*y=12, x-y=4], [x, y]) => {(6,2),(-2,-6)}
+final solve([x^2+y^2=5, x*y=2], [x, y]) => {(1,2),(2,1),(-1,-2),(-2,-1)}
+final solve([2*x+3*y=a, x-y=b], [x, y]) => {((a+3*b)/5,(a-2*b)/5)}
+final solve([y=x^2, y=x+2], [x, y]) => {(-1,1),(2,4)}
+final solve([x+y+z=6, x*y+y*z+z*x=11, x*y*z=6], [x, y, z]) => {(1,2,3),(1,3,2),(2,1,3),(2,3,1),(3,1,2),(3,2,1)}
+final solve([x^2-y^2=3, x^2+y^2=5], [x, y]) => {(2,1),(2,-1),(-2,1),(-2,-1)}
+final solve([1/x+1/y=5/6, x+y=5], [x, y]) => {(2,3),(3,2)}
+final solve([x+2*y-z=4, 2*x-y+z=1, 3*x+y+2*z=7], [x, y, z]) => {(1,2,1)}
+final solve([a*x+b*y=1, b*x+a*y=1], [x, y]) for a>b => {(1/(a+b),1/(a+b))}
+final solve([2^x*2^y=32, x-y=1], [x, y]) => {(3,2)}
+# -- limits and transforms with letters
+final limit((a^x-b^x)/x, x, 0) => ln(a/b)
+final limit(1/x-1/sin(x), x, 0) => 0
+final laplace(t*exp(-a*t)*cos(b*t), t, s) => ((s+a)^2-b^2)/((s+a)^2+b^2)^2
+final laplace((1-cos(a*t))/t, t, s) => ln(1+a^2/s^2)/2
+final ilaplace(s/((s^2+a^2)*(s^2+b^2)), s, t) for a>b => (cos(b*t)-cos(a*t))/(a^2-b^2)
+final ilaplace(1/(s*(s^2+a^2)), s, t) => (1-cos(a*t))/a^2
+final fouriercos(1/(x^2+a^2)^2, x, k) => sqrt(2*pi)*(1+a*k)*exp(-a*k)/(4*a^3)

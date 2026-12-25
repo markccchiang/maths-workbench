@@ -1,0 +1,102 @@
+id: integral-theorems
+title: Green, Gauss and Stokes
+group: Vector calculus
+order: 4
+short: What happens inside a region, added up, equals what passes its edge.
+words: divergence theorem, Green's theorem, Stokes' theorem, Gauss's theorem, Ostrogradsky, boundary, circulation, flux, integral theorems
+keys: flux([|], x^2+y^2+z^2<1); circulation([|], x^2+y^2<1); div([|]); curl([|])
+
+## Summary
+
+Three theorems say the same thing in different dimensions: adding up a derivative over a region gives the field on its edge.
+
+- **Green**, in the plane: curl over a region, and the field around its edge.
+- **Stokes**, on a surface in space: curl through the surface, and the field around its edge.
+- **Gauss**, for a body: divergence over the body, and the flux out through its surface.
+
+You should know [[line-integrals]] and [[surface-integrals]].
+
+The symbol $\partial$ in front of a region means its edge. $D$ is a region of the plane, $S$ a surface and $V$ a body, each bounded and with an edge made of smooth pieces. The fields have continuous first derivatives **everywhere in the region and on its edge**; for Green's identities, second derivatives.
+
+## The theorems
+
+integral: line(F, edge(D)) = plane(d(F.y,x) - d(F.x,y), D)
+  name: Green's theorem
+  note: The edge is followed counterclockwise, with $D$ on the left. Around a hole that means clockwise.
+  try: circulation([-y^3, x^3], x^2+y^2<1)
+integral: line(F, edge(S)) = surface(curl(F), S)
+  name: Stokes' theorem
+  note: Right-hand rule: when the thumb points along the normal of $S$, the fingers point along the edge.
+integral: surface(F, edge(V)) = volume(div(F), V)
+  name: Gauss's theorem
+  words: divergence theorem, Ostrogradsky
+  note: The flux is counted outwards.
+  try: flux([x^3, y^3, z^3], x^2+y^2+z^2<1)
+
+## What follows from them
+
+integral: plane(1, D) = 1/2*line([-y, x, 0], edge(D))
+  name: Area from the edge
+  words: planimeter
+integral: volume(1, V) = 1/3*surface(r, edge(V))
+  name: Volume from the surface
+integral: surface(curl(F), edge(V)) = 0
+  name: Curl through a closed surface
+integral: surface(f*grad(g), edge(V)) = volume(f*laplacian(g) + dot(grad(f), grad(g)), V)
+  name: Green's first identity
+  words: integration by parts
+  note: Integration by parts in three dimensions.
+integral: surface(f*grad(g) - g*grad(f), edge(V)) = volume(f*laplacian(g) - g*laplacian(f), V)
+  name: Green's second identity
+
+## How it works
+
+Cut the region into small boxes. For each box, what flows out is about the divergence times the volume of the box. Now add all boxes. Through a wall between two boxes, what leaves one enters the other, so the two cancel. Only the outer walls are left, and they make up the surface. That is Gauss's theorem.
+
+For Green and Stokes the small boxes are loops instead. The stretch between two neighbouring loops is followed once in each direction and cancels, and only the outer edge is left.
+
+picture: field([-y, x], [x,-11/4,11/4], [y,-3/2,3/2])
+  note: This field has curl 2 everywhere. So its integral around any region is twice the area of the region.
+
+**Which one to use.** Use the side that is easier. A closed surface with many faces is often easier as one integral over the body. A hard line integral may become an easy double integral, when the curl is simple.
+
+## Worked examples
+
+example: circulation([-y^3, x^3], x^2+y^2<1)
+  title: Green's theorem on a disc
+example: flux([x*y, y*z, z*x], x>0, y>0, z>0, x+y+z<1)
+  title: Gauss's theorem on a tetrahedron
+  note: The surface has four faces. The body needs only one integral.
+example: flux([x^3, y^3, z^3], x^2+y^2+z^2<1)
+  title: Gauss's theorem on a ball
+example: circulation([-y/(x^2+y^2), x/(x^2+y^2)], x^2+y^2<1)
+  title: Where Green's theorem does not apply
+  note: The curl is 0 wherever the field is defined, so the theorem would seem to give 0. But the field has no value at the origin, which lies inside.
+
+## Common mistakes
+
+- **A point inside where the field has no value.** Then the theorems do not apply to the whole region. Cut out a small disc or ball around the point and count its edge as well.
+- **A surface that is not closed.** Gauss's theorem needs the whole surface of a body. To use it for a dome, add the bottom, and subtract the flux through it afterwards.
+- **The wrong direction.** Outwards for Gauss, the region on the left for Green, the right-hand rule for Stokes.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Your answer is compared by numbers, so $\frac{1}{2}$, 0.5 and 2/4 are the same. Type it as you would for the solver, for example x^2*y/2 or 3*pi/4.
+
+exercise: circulation([{a}*x - {b}*y, {c}*x + y], x^2+y^2<{d}^2)
+  title: Around a circle
+  with: a = 1..5; b = 1..5; c = 1..5; d = 1..4
+  hint: The curl of the field is constant. With Green's theorem no integral is needed, only the area of the disc.
+exercise: flux([{a}*x, {b}*y, {c}*z], 0<x, x<1, 0<y, y<2, 0<z, z<3)
+  title: Out of a box
+  with: a = 1..5; b = -4..4; c = 1..5
+  hint: With Gauss's theorem: the divergence is constant, so it multiplies the volume of the box.
+exercise: flux([{a}*x*y, {b}*y*z, {c}*z*x], x>0, y>0, z>0, x+y+z<1)
+  title: Out of a tetrahedron
+  with: a = 1..5; b = 1..5; c = 1..5
+  hint: The divergence is a sum of multiples of $x$, $y$ and $z$. By symmetry each of these has the same integral over this body, $\frac{1}{24}$.
+
+## Further reading
+
+- OpenStax, Calculus Volume 3: [Stokes' theorem](https://openstax.org/books/calculus-volume-3/pages/6-7-stokes-theorem) and [The divergence theorem](https://openstax.org/books/calculus-volume-3/pages/6-8-the-divergence-theorem).
+- NIST Digital Library of Mathematical Functions: [Vectors and vector-valued functions](https://dlmf.nist.gov/1.6). It states the three theorems briefly.

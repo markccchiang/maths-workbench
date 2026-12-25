@@ -1,0 +1,101 @@
+id: largest-and-smallest-values
+title: Largest and smallest values
+group: Vector calculus
+order: 5
+short: Maxima, minima and saddle points of functions of several variables, also under a condition.
+words: extrema, maximum, minimum, saddle point, critical point, stationary point, Hessian, second derivative test, Lagrange multiplier, constrained optimization
+keys: extrema(|); extrema(|, [x,y], x^2+y^2=1); extrema(|, [x,y], x^2+y^2<=1); hessian(|); grad(|); contour(|)
+
+## Summary
+
+At a largest or smallest value inside a region, a smooth function is flat: its gradient is zero. Such a point is called **critical**. It may be a maximum, a minimum or neither, and the second derivatives often tell which.
+
+On a curve or surface $g = 0$ the function need not be flat. There its gradient must point across the curve, along $\nabla g$. That is the method of **Lagrange**.
+
+You should know the [[gradient-divergence-curl]] and partial derivatives of second order.
+
+On this page the functions have continuous second derivatives.
+
+## Where to look
+
+extremum: grad(f) = 0
+  name: Inside the region
+  words: critical point, stationary point
+  note: Necessary, not sufficient: a saddle point has gradient zero as well.
+  try: extrema(x^3 - 3*x + y^2)
+extremum: grad(f) = l*grad(g) with g = 0
+  name: On a curve or surface
+  words: Lagrange multiplier, constraint
+  note: This needs $\nabla g \ne \mathbf{0}$ at the point. The number $\lambda$ is one more unknown.
+  try: extrema(x*y, [x,y], x^2+y^2=1)
+
+## What kind of point
+
+These are for two variables, at a point where $\nabla f = \mathbf{0}$.
+
+rule: d(f,x,x)*d(f,y,y) - d(f,x,y)^2 > 0, d(f,x,x) > 0 => minimum
+  name: Minimum
+  words: second derivative test, Hessian
+  try: extrema(x^2 + x*y + y^2)
+rule: d(f,x,x)*d(f,y,y) - d(f,x,y)^2 > 0, d(f,x,x) < 0 => maximum
+  name: Maximum
+  words: second derivative test, Hessian
+  try: extrema(4*x - x^2 - y^2)
+rule: d(f,x,x)*d(f,y,y) - d(f,x,y)^2 < 0 => saddle
+  name: Saddle point
+  words: second derivative test, Hessian
+  try: extrema(x^2 - y^2)
+
+If the first expression is 0, the test says nothing: $x^4 + y^4$, $x^4 - y^4$ and $-x^4 - y^4$ all have it 0 at the origin, with a minimum, a saddle point and a maximum.
+
+For more variables, look at the eigenvalues of the matrix of second derivatives: all positive means a minimum, all negative a maximum, and both signs a saddle point.
+
+## How it works
+
+**Flat points.** If the gradient is not zero, a small step along it makes the function larger, and a step against it makes it smaller. So the point is neither a maximum nor a minimum.
+
+**Lagrange.** Walk along the curve $g = 0$. As long as $\nabla f$ has a part along the curve, $f$ changes to first order. At an extreme value that part is zero, so $\nabla f$ stands at right angles to the curve, as $\nabla g$ does. In the picture, a level line of $f$ touches the curve there.
+
+picture: contour(x^3 - 3*x + y^2, [x,-11/4,11/4], [y,-3/2,3/2])
+  note: Level lines of $x^3 - 3x + y^2$. Around the minimum at $(1, 0)$ they are closed loops; at the saddle point $(-1, 0)$ two of them cross.
+
+## Worked examples
+
+example: extrema(x^3 - 3*x + y^2)
+  title: Critical points of a function of two variables
+example: extrema(x*y, [x,y], x^2+y^2=1)
+  title: On a circle, with Lagrange
+example: extrema(x^2 + y^2 - x, [x,y], x^2+y^2<=1)
+  title: On a disc: inside and on the edge
+  note: On a closed and bounded region, compare the critical points inside with the extreme values on the edge.
+example: extrema(x*y*z, [x,y,z], x+y+z=3, x>=0, y>=0, z>=0)
+  title: The largest product with a given sum
+
+## Common mistakes
+
+- **Forgetting the edge.** On a closed region the largest value is often on the edge, where the gradient is not zero. Corners have to be looked at separately.
+- **Trusting gradient zero.** It finds candidates. The second derivatives, or a comparison of values, decide.
+- **Dividing by a variable in the equations of Lagrange.** Solutions where that variable is 0 are lost. Treat the case separately.
+- **Local is not global.** The function $x^3 - 3x + y^2$ has a local minimum at $(1, 0)$, but no smallest value: it goes to $-\infty$ along the negative $x$ axis.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Your answer is compared by numbers, so $\frac{1}{2}$, 0.5 and 2/4 are the same. Type it as you would for the solver, for example x^2*y/2 or 3*pi/4.
+
+exercise: extrema(x^2 + y^2 - {a}*x + {b}*y, [x,y])
+  title: The smallest value
+  with: a = 1..8; b = -8..8
+  pick: value
+  ask: This function has exactly one minimum. What is its value there?
+  hint: Set both derivatives to zero to find the point, and put it into the function.
+exercise: extrema(x^2 + x*y + y^2 - {a}*x - {b}*y, [x,y])
+  title: With a mixed term
+  with: a = 1..6; b = 1..6
+  pick: value
+  ask: This function has exactly one minimum. What is its value there?
+  hint: The two derivatives give two linear equations for $x$ and $y$.
+
+## Further reading
+
+- OpenStax, Calculus Volume 3: [Maxima and minima](https://openstax.org/books/calculus-volume-3/pages/4-7-maxima-minima-problems) and [Lagrange multipliers](https://openstax.org/books/calculus-volume-3/pages/4-8-lagrange-multipliers).
+- MIT OpenCourseWare: [Multivariable calculus](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/). Lectures, notes and exams.

@@ -1,0 +1,107 @@
+id: integrals-in-several-variables
+title: Integrals in several variables
+group: Integration
+order: 3
+short: Double and triple integrals, the order of integration, and polar, cylindrical and spherical coordinates.
+words: double integral, triple integral, Fubini, order of integration, Jacobian, change of variables, polar coordinates, volume, centre of mass, moment of inertia, area
+keys: int(|, x^2+y^2<1); int(|, x>0, y>0, x+y<1); int(int(|, y, 0, x), x, 0, 1); int(1, x^2+y^2+z^2<1); jacobian([|], [r,t])
+
+## Summary
+
+A double integral adds up a function over a region of the plane, a triple integral over a body. With the function 1 the result is the area or the volume. With a density it is the mass.
+
+It is worked out as single integrals, one inside the other. Two choices decide how hard that is: the **order** of the variables, and the **coordinates**.
+
+You should know the [[definite-integrals]].
+
+On this page $f$ is continuous on the region, including its edge, and the region is bounded.
+
+## Order and coordinates
+
+functions: int(int(f(x, y), y, 0, x), x, 0, a) = int(int(f(x, y), x, y, a), y, 0, a)
+  name: Changing the order, on a triangle
+  words: Fubini, Dirichlet
+  note: Both describe the triangle $0 \le y \le x \le a$. New limits must be read off from the region.
+  try: int(int(exp(x^2), x, y, 1), y, 0, 1)
+functions: int(int(f(x)*g(y), y, 0, b), x, 0, a) = int(f(x), x, 0, a)*int(g(y), y, 0, b)
+  name: A product over a rectangle
+  note: Only when the function is a product and all limits are constant.
+functions: int(int(f(x, y), y, -sqrt(a^2 - x^2), sqrt(a^2 - x^2)), x, -a, a) = int(int(f(r*cos(theta), r*sin(theta))*r, r, 0, a), theta, 0, 2*pi)
+  name: Polar coordinates, on a disc
+  words: change of variables
+  note: The extra factor $r$ belongs to the area element $dA = r\,dr\,d\theta$.
+  try: int(x^2+y^2, x^2+y^2<4)
+
+The factor for a change of variables is the size of the Jacobian determinant. In cylindrical coordinates $dV = r\,dr\,d\phi\,dz$. In spherical coordinates $dV = r^2 \sin\theta\,dr\,d\theta\,d\phi$, with $\theta$ measured from the $z$ axis.
+
+## Areas, volumes and moments
+
+value: int(1, x^2+y^2<a^2) = pi*a^2 for a>0
+  name: Area of a disc
+value: int(1, x^2/a^2+y^2/b^2<1) = pi*a*b for a>0, b>0
+  name: Area of an ellipse
+value: int(1, x^2+y^2+z^2<a^2) = 4*pi*a^3/3 for a>0
+  name: Volume of a ball
+value: int(1, x>0, y>0, z>0, x+y+z<a) = a^3/6 for a>0
+  name: Volume of a corner
+  words: tetrahedron, simplex
+value: int(x^2+y^2, x^2+y^2<a^2) = pi*a^4/2 for a>0
+  name: Moment of inertia of a disc
+  note: About its centre, for density 1. With the mass $M = \pi a^2$ this is $\frac{1}{2} M a^2$.
+
+## How it works
+
+**Finding the limits.** Draw the region. Choose the outer variable and find its smallest and largest value: two numbers. Then fix it and follow a line through the region in the direction of the inner variable: where the line enters and leaves are the inner limits, and they may depend on the outer variable.
+
+**Why the factor $r$.** A small piece between $r$ and $r + dr$ and between $\theta$ and $\theta + d\theta$ is nearly a rectangle. One side is $dr$, the other the arc $r\,d\theta$. So its area is $r\,dr\,d\theta$: pieces further out are larger.
+
+picture: plot(x^2<y, y<x)
+  note: The region $x^2 < y < x$. Read upwards, $y$ runs from $x^2$ to $x$. Read to the right, $x$ runs from $y$ to $\sqrt{y}$.
+
+## Worked examples
+
+example: int(x*y, x^2<y, y<x)
+  title: Between two curves
+example: int(int(exp(x^2), x, y, 1), y, 0, 1)
+  title: Only one order works
+  note: The inner integral has no elementary antiderivative. In the other order it is easy.
+example: int(exp(-x^2-y^2), x^2+y^2<4)
+  title: Polar coordinates
+example: int(x, x>0, y>0, z>0, x+y+z<1)
+  title: Over a tetrahedron
+example: int(z, 0<z, x^2+y^2+z^2<1)
+  title: Over half a ball
+
+example: det([[cos(t), -r*sin(t)], [sin(t), r*cos(t)]])
+  title: The factor in polar coordinates
+  note: The columns are the derivatives of $x = r\cos t$ and $y = r\sin t$ in $r$ and in $t$.
+
+## Common mistakes
+
+- **Forgetting the factor $r$** in polar coordinates, or $r^2 \sin\theta$ in spherical ones.
+- **Exchanging only the integral signs.** A new order needs new limits. The outer limits must be numbers.
+- **Splitting a product over a region that is not a rectangle.** Over a triangle the integral of $xy$ is not the product of two single integrals.
+- **Counting an angle twice.** On the ball, $\theta$ runs from 0 to $\pi$ only, and $\phi$ from 0 to $2\pi$.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Type your answer as you would for the solver, for example 3*pi/4 or 5/12.
+
+exercise: int({a}*x + {b}*y, 0<x, x<1, 0<y, y<x)
+  title: Over a triangle
+  with: a = 1..6; b = 1..6
+  hint: For fixed $x$, $y$ runs from 0 to $x$.
+exercise: int((x^2+y^2)^{n}, x^2+y^2<{a}^2)
+  title: Over a disc
+  with: n = 1..3; a = 1..3
+  hint: In polar coordinates the integrand is $r^{2n}$. Do not forget the factor $r$.
+exercise: int(1, 0<z, z<{a}^2-x^2-y^2)
+  title: Volume under a dome
+  with: a = 1..6
+  hint: The floor is the disc $x^2 + y^2 < a^2$. For fixed $r$ the height is $a^2 - r^2$.
+
+## Further reading
+
+- OpenStax, Calculus Volume 3: [Multiple integration](https://openstax.org/books/calculus-volume-3/pages/5-introduction).
+- NIST Digital Library of Mathematical Functions: [Calculus of two or more variables](https://dlmf.nist.gov/1.5).
+- On these pages: [[surface-integrals]] and [[integral-theorems]].

@@ -1,0 +1,193 @@
+id: gradient-divergence-curl
+title: Gradient, divergence and curl
+group: Vector calculus
+order: 1
+short: The three first derivatives of fields in space, what they mean, and the rules for calculating with them.
+words: nabla, del, rotation, rot, Laplacian, Laplace operator, vector field, scalar field, solenoidal, irrotational
+keys: grad(|); div([|]); curl([|]); curl([|], cylindrical); laplacian(|); directional(|, [x,y], [1,0]); potential([|]); field([|]); contour(|)
+
+## Summary
+
+The **gradient** of a function points in the direction of its steepest increase. The **divergence** of a vector field says how strongly the field flows out of each point,
+and the **curl** says how fast, and about which axis, it turns there. All three are built from partial derivatives.
+
+You should know partial derivatives, the dot product and the cross product.
+
+On this page $f$ and $g$ are functions of $x, y, z$, and $\mathbf{F}$ and $\mathbf{G}$ are vector fields with components such as $F_x$. All have continuous second derivatives. $\mathbf{c}$ is a constant
+vector, $a$ and $b$ are numbers, and $\mathbf{r} = (x, y, z)$ is the position.
+
+## Definitions
+
+identity: grad(f) = [d(f,x), d(f,y), d(f,z)]
+  name: Gradient
+  try: grad(x^2*y + z, [x,y,z])
+identity: div(F) = d(F.x,x) + d(F.y,y) + d(F.z,z)
+  name: Divergence
+  try: div([x^2, x*y, z], [x,y,z])
+identity: curl(F) = [d(F.z,y) - d(F.y,z), d(F.x,z) - d(F.z,x), d(F.y,x) - d(F.x,y)]
+  name: Curl
+  words: rotation, rot
+  try: curl([y*z, x^2, x*y], [x,y,z])
+identity: laplacian(f) = d(f,x,x) + d(f,y,y) + d(f,z,z)
+  name: Laplacian
+  try: laplacian(x^2*y*z, [x,y,z])
+
+## Sums and products
+
+identity: grad(a*f + b*g) = a*grad(f) + b*grad(g)
+  name: Sums and constant factors
+  note: The same holds for the divergence, the curl and the Laplacian.
+  words: linearity, linear
+identity: grad(f*g) = f*grad(g) + g*grad(f)
+  name: Gradient of a product
+  try: grad(x*y*exp(z), [x,y,z])
+identity: div(f*F) = f*div(F) + dot(F, grad(f))
+  name: Divergence of a scaled field
+identity: curl(f*F) = f*curl(F) + cross(grad(f), F)
+  name: Curl of a scaled field
+  note: The order in the cross product matters: turning it round changes the sign.
+identity: div(cross(F, G)) = dot(G, curl(F)) - dot(F, curl(G))
+  name: Divergence of a cross product
+identity: curl(cross(F, G)) = F*div(G) - G*div(F) + along(G, F) - along(F, G)
+  name: Curl of a cross product
+  note: $(\mathbf{G}\cdot\nabla)\mathbf{F}$ is the derivative of $\mathbf{F}$ along $\mathbf{G}$, taken component by component.
+identity: grad(dot(F, G)) = along(F, G) + along(G, F) + cross(F, curl(G)) + cross(G, curl(F))
+  name: Gradient of a dot product
+
+## Second derivatives
+
+identity: curl(grad(f)) = 0
+  name: A gradient has no curl
+  words: conservative, irrotational
+  try: curl([2*x*y, x^2, 1], [x,y,z])
+identity: div(curl(F)) = 0
+  name: A curl has no divergence
+  words: solenoidal
+identity: div(grad(f)) = laplacian(f)
+  name: Divergence of a gradient
+identity: curl(curl(F)) = grad(div(F)) - laplacian(F)
+  name: Curl of a curl
+  note: Here the Laplacian is taken of each Cartesian component. Electromagnetic waves are derived with this rule.
+
+## Fields built from the position
+
+identity: grad(norm(r)) = r/norm(r) for norm(r)>0
+  name: Gradient of the distance
+  fails: x=0, y=0, z=0
+  try: grad(sqrt(x^2+y^2+z^2), [x,y,z])
+identity: grad(1/norm(r)) = -r/norm(r)^3 for norm(r)>0
+  name: Gradient of 1/distance
+  fails: x=0, y=0, z=0
+  words: gravity, Coulomb, potential
+identity: div(r) = 3
+  name: Divergence of the position
+  note: In $n$ dimensions the value is $n$.
+identity: div(r/norm(r)^3) = 0 for norm(r)>0
+  name: Divergence of the inverse square field
+  fails: x=0, y=0, z=0
+  words: gravity, Coulomb, point charge
+  try: div([x/(x^2+y^2+z^2)^(3/2), y/(x^2+y^2+z^2)^(3/2), z/(x^2+y^2+z^2)^(3/2)], [x,y,z])
+identity: curl(cross(c, r)) = 2*c
+  name: Curl of a rigid rotation
+  note: For a body turning with angular velocity $\mathbf{c}$, the curl of its velocity is twice that.
+  try: curl([-y, x, 0], [x,y,z])
+
+## Cylindrical coordinates
+
+Here $r$ is the distance from the $z$ axis, $\phi$ the angle round it and $z$ the height. $\mathbf{e}_r, \mathbf{e}_\phi, \mathbf{e}_z$ are vectors of length 1 in the directions in which each coordinate grows. All formulas need $r > 0$.
+
+coordinates: grad(f) = [d(f,r), d(f,phi)/r, d(f,z)] in cylindrical
+  name: Gradient, cylindrical
+  try: grad(r^2*cos(phi), cylindrical)
+coordinates: div(F) = d(r*F.r, r)/r + d(F.phi, phi)/r + d(F.z, z) in cylindrical
+  name: Divergence, cylindrical
+  try: div([r^2, 0, z], cylindrical)
+coordinates: curl(F) = [d(F.z,phi)/r - d(F.phi,z), d(F.r,z) - d(F.z,r), (d(r*F.phi,r) - d(F.r,phi))/r] in cylindrical
+  name: Curl, cylindrical
+  try: curl([0, r, 0], cylindrical)
+coordinates: laplacian(f) = d(r*d(f,r), r)/r + d(f,phi,phi)/r^2 + d(f,z,z) in cylindrical
+  name: Laplacian, cylindrical
+  try: laplacian(log(r), cylindrical)
+
+## Spherical coordinates
+
+Here $r$ is the distance from the origin, $\theta$ the angle from the positive $z$ axis and $\phi$ the angle round that axis. Many texts swap the names of the two angles, so check before you compare. All formulas need $r > 0$ and $0 < \theta < \pi$.
+
+coordinates: grad(f) = [d(f,r), d(f,theta)/r, d(f,phi)/(r*sin(theta))] in spherical
+  name: Gradient, spherical
+  try: grad(cos(theta)/r^2, spherical)
+coordinates: div(F) = d(r^2*F.r, r)/r^2 + d(sin(theta)*F.theta, theta)/(r*sin(theta)) + d(F.phi, phi)/(r*sin(theta)) in spherical
+  name: Divergence, spherical
+  try: div([1/r^2, 0, 0], spherical)
+coordinates: curl(F) = [(d(sin(theta)*F.phi, theta) - d(F.theta, phi))/(r*sin(theta)), (d(F.r, phi)/sin(theta) - d(r*F.phi, r))/r, (d(r*F.theta, r) - d(F.r, theta))/r] in spherical
+  name: Curl, spherical
+  try: curl([0, 0, r*sin(theta)], spherical)
+coordinates: laplacian(f) = d(r^2*d(f,r), r)/r^2 + d(sin(theta)*d(f,theta), theta)/(r^2*sin(theta)) + d(f,phi,phi)/(r^2*sin(theta)^2) in spherical
+  name: Laplacian, spherical
+  try: laplacian(exp(-k*r)/r, spherical)
+
+## How it works
+
+**Gradient.** Walk a small step $\mathbf{s}$ from a point. The function changes by about $\nabla f \cdot \mathbf{s}$. That is largest when $\mathbf{s}$ points along $\nabla f$, and zero when $\mathbf{s}$
+runs along a level line. So the gradient stands at right angles to the level lines, and its length is the slope in the steepest direction.
+
+picture: contour(x^2 + 2*y^2, [x,-11/4,11/4], [y,-3/2,3/2])
+  note: Level lines of $x^2 + 2y^2$. The gradient $(2x, 4y)$ crosses them at right angles and is long where the lines are close together.
+
+**Divergence.** Put a small box around a point and add up what flows out through its sides. Divided by the volume of the box, this tends to the divergence as the box shrinks. Where it is positive
+the field has a source, where it is negative a sink.
+
+**Curl.** Put a small disc at a point and add up the field along its edge. Divided by the area of the disc, this tends to the component of the curl along the axis of the disc.
+
+picture: field([-y, x], [x,-11/4,11/4], [y,-3/2,3/2])
+  note: The field $(-y, x)$ turns everywhere with the same angular velocity. Its divergence is 0, and its curl has the one component 2, at right angles to the picture.
+
+## Worked examples
+
+example: grad(x^2*y + sin(y*z), [x,y,z])
+  title: The gradient of a function of three variables
+example: directional(x^2 + x*y, [x,y], [3,4], [1,2])
+  title: The slope in a given direction
+  note: The direction is divided by its length first. Forgetting this is a common mistake.
+example: curl([2*x*y + z, x^2, x], [x,y,z])
+  title: Does this field come from a potential?
+  note: The curl is zero everywhere and the field is defined in all of space, so there is a potential.
+example: potential([2*x*y + z, x^2, x], [x,y,z])
+  title: The potential of that field
+example: laplacian(1/sqrt(x^2+y^2+z^2), [x,y,z])
+  title: The potential of a point charge
+  note: The Laplacian is 0 everywhere except at the origin, where the function has no value.
+
+## Common mistakes
+
+- **Mixing up the kinds.** The gradient takes a function and gives a vector field; the divergence takes a vector field and gives a function; the curl takes a vector field and gives a vector field. $\nabla \times f$ and $\nabla \cdot f$ have no meaning for a function $f$.
+- **Curl zero, so there is a potential.** This needs a region without holes. The field $\left(\frac{-y}{x^2+y^2}, \frac{x}{x^2+y^2}\right)$ has curl 0 away from the origin, yet its integral once around the origin is $2\pi$ (see [[line-integrals]]): `circulation([-y/(x^2+y^2), x/(x^2+y^2)], x^2+y^2<1)`.
+- **Using the formulas for $x, y, z$ with other coordinates.** In cylindrical and spherical coordinates the directions of the unit vectors change from point to point, and a step in an angle covers a length that depends on the place. So there are extra factors: the divergence of $r\,\mathbf{e}_r$ is 2 in cylindrical and 3 in spherical coordinates, not 1.
+- **Treating $\nabla$ as an ordinary vector.** It acts on what stands to its right, so $\mathbf{F} \cdot \nabla$ is not the same as $\nabla \cdot \mathbf{F}$.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Your answer is compared by numbers, so $\frac{1}{2}$, 0.5 and 2/4 are the same. Type it as you would for the solver, for example x^2*y/2 or 3*pi/4.
+
+exercise: grad({a}*x^2*y + {b}*y*z^2, [x,y,z])
+  title: A gradient
+  with: a = 1..5; b = -4..4
+  hint: The gradient is the list of the three partial derivatives. In each of them the other two variables are constants.
+exercise: div([{a}*x^2*y, {b}*y^2, {c}*x*z], [x,y,z])
+  title: A divergence
+  with: a = 1..4; b = -4..4; c = 1..5
+  hint: Take the derivative of the first component in $x$ only, of the second in $y$ only, of the third in $z$ only, and add them.
+exercise: curl([{a}*y*z, {b}*x*z, {c}*x*y], [x,y,z])
+  title: A curl
+  with: a = 1..5; b = -4..4; c = 1..5
+  hint: The first component is $\frac{\partial F_z}{\partial y} - \frac{\partial F_y}{\partial z}$. The others follow by moving each letter on: $x \to y \to z \to x$.
+exercise: div([{a}*r^{n}, 0, 0], spherical)
+  title: A field that points away from the origin
+  with: a = 1..5; n = 1..4
+  hint: Only the first term of the divergence in spherical coordinates is left. Do not forget the factor $r^2$ inside the derivative.
+
+## Further reading
+
+- OpenStax, Calculus Volume 3: [Divergence and curl](https://openstax.org/books/calculus-volume-3/pages/6-5-divergence-and-curl). A free textbook with many exercises.
+- NIST Digital Library of Mathematical Functions: [Vectors and vector-valued functions](https://dlmf.nist.gov/1.6). Short, for looking up.
+- On these pages: [[integral-theorems]] shows what divergence and curl mean for a whole region.

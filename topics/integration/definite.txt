@@ -1,0 +1,125 @@
+id: definite-integrals
+title: Definite integrals
+group: Integration
+order: 2
+short: Areas and totals between two limits, and ways to find them without an antiderivative.
+words: area, Riemann sum, fundamental theorem, symmetry, even, odd, periodic, Leibniz rule, differentiation under the integral sign, Wallis, beta function, mean value
+keys: int(|, x, 0, 1); int(|, x, 0, pi); int(abs(|), x, 0, 1); plot(|, x, 0, 1)
+
+## Summary
+
+The definite integral $\int_a^b f(x)\,dx$ adds up $f(x)$ times small steps $dx$ from $a$ to $b$. It is the area between the graph and the axis, where parts below the axis count as negative.
+
+If you have an antiderivative $F$, the result is $F(b) - F(a)$. Often there is a shorter way: a symmetry, a clever substitution, or a parameter. These also work when no elementary antiderivative exists.
+
+You should know the [[methods-of-integration]].
+
+On this page the functions are continuous on the interval; where a derivative appears, it is continuous as well. Infinite limits and functions with poles are on the page [[improper-integrals]].
+
+## Rules
+
+functions: int(f(x), x, a, b) = int(f(x), x, a, c) - int(f(x), x, b, c)
+  name: Splitting the interval
+functions: d(int(f(t), t, a, x), x) = f(x)
+  name: Derivative in the upper limit
+  words: fundamental theorem
+functions: d(int(f(t), t, a, g(x)), x) = f(g(x))*d(g(x), x)
+  name: With a function as limit
+  words: Leibniz, chain rule
+functions: d(int(f(x, c), x, a, b), c) = int(d(f(x, c), c), x, a, b)
+  name: Derivative in a parameter
+  words: Leibniz, differentiation under the integral sign, Feynman
+
+## Symmetry
+
+functions: int(f(x), x, -a, a) = 0 for f odd
+  name: Odd function
+  note: Odd means $f(-x) = -f(x)$.
+  try: int(x^3*cos(x), x, -2, 2)
+functions: int(f(x), x, -a, a) = 2*int(f(x), x, 0, a) for f even
+  name: Even function
+  note: Even means $f(-x) = f(x)$.
+functions: int(f(x), x, a, a + p) = int(f(x), x, 0, p) for f period p
+  name: Periodic function
+  note: Any interval one period long gives the same.
+functions: int(f(x), x, a, b) = int(f(a + b - x), x, a, b)
+  name: Reflection
+  words: king's rule
+  note: Add the two sides and see whether the sum is simple.
+  try: int(sin(x)^3/(sin(x)^3+cos(x)^3), x, 0, pi/2)
+
+## Values to remember
+
+value: int(sin(x)^2, x, 0, pi) = pi/2
+  name: Square of the sine
+  note: Over any whole number of half waves, the mean of $\sin^2$ is $\frac{1}{2}$.
+value: int(sin(m*x)*sin(n*x), x, 0, pi) = 0 for m integer, n integer, m>n, n>0, m>0
+  name: Orthogonal sines
+  words: Fourier
+value: int(x^m*(1-x)^n, x, 0, 1) = gamma(m+1)*gamma(n+1)/gamma(m+n+2) for m>0, n>0
+  name: Beta integral
+  words: beta function, Euler
+  note: For whole $m$ and $n$ this is $\frac{m!\,n!}{(m + n + 1)!}$.
+value: int(1/(a+cos(x)), x, 0, 2*pi) = 2*pi/sqrt(a^2-1) for a>1
+  name: A full turn
+value: int(sqrt(a^2-x^2), x, 0, a) = pi*a^2/4 for a>0
+  name: Quarter of a disc
+value: int(log(sin(x)), x, 0, pi/2) = -pi*log(2)/2
+  name: Logarithm of the sine
+  words: Euler
+  note: The integrand has no value at 0, but the integral is finite.
+
+## How it works
+
+**The fundamental theorem.** Let $A(x)$ be the area from $a$ to $x$. When $x$ grows by a little $h$, the area grows by about $f(x)\,h$. So $A' = f$: the area is an antiderivative.
+
+**The reflection trick.** Let $I = \int_0^{\pi/2} \frac{\sin^3 x}{\sin^3 x + \cos^3 x}\,dx$. Reflection turns sine into cosine, so $I$ is also the integral with $\cos^3 x$ above. The two add up to $\int_0^{\pi/2} 1\,dx = \frac{\pi}{2}$, and $I = \frac{\pi}{4}$.
+
+picture: plot([sin(x)^3/(sin(x)^3+cos(x)^3), cos(x)^3/(sin(x)^3+cos(x)^3)], x, 0, pi/2)
+  note: The two functions are mirror images, and at each point they add up to 1. So each has half the area of the rectangle.
+
+## Worked examples
+
+example: int(x*exp(-2*x), x, 0, 1)
+  title: With an antiderivative
+example: int(abs(x^2-1), x, 0, 3)
+  title: A change of sign inside
+example: int(sin(x)^3/(sin(x)^3+cos(x)^3), x, 0, pi/2)
+  title: By reflection
+example: int(sin(x)^4*cos(x)^2, x, 0, pi/2)
+  title: Powers of sine and cosine
+example: int(1/(5+3*cos(x)), x, 0, 2*pi)
+  title: Over a full turn
+
+## Common mistakes
+
+- **Integrating across a pole.** $\int_{-1}^{1} \frac{dx}{x^2}$ is not $-2$. The function has no finite value at 0, and the integral diverges; see [[improper-integrals]].
+- **Mixing up area and integral.** $\int_0^{2\pi} \sin x\,dx = 0$, but the area between the curve and the axis is 4: `int(abs(sin(x)), x, 0, 2*pi)`.
+- **An antiderivative that jumps.** With $u = \tan\frac{x}{2}$ the result can jump at $x = \pi$. Then $F(b) - F(a)$ is wrong if $\pi$ lies inside. Split the interval there.
+- **Using a symmetry of the function only.** The interval must have the symmetry as well: for "odd" and "even" it has to run from $-a$ to $a$.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Type your answer as you would for the solver, for example 3*pi/4 or 1-exp(-2).
+
+exercise: int(x*sqrt(x^2+{a}^2), x, 0, {b})
+  title: A substitution with limits
+  with: a = 1..5; b = 1..5
+  hint: Let $u$ be what is under the root. The limits become $a^2$ and $a^2 + b^2$.
+exercise: int(x^{m}*log(x), x, 1, e)
+  title: By parts
+  with: m = 1..8
+  hint: Differentiate the logarithm: $\frac{1}{x}$ cancels one power of $x$.
+exercise: int(abs(x-{a}), x, 0, {a}+{b})
+  title: A corner inside
+  with: a = 1..5; b = 1..5
+  hint: Draw the graph: it is made of two triangles.
+exercise: int(x^{m}*(1-x)^{n}, x, 0, 1)
+  title: Beta integral
+  with: m = 2..6; n = 2..5
+  hint: For whole powers the value is $\frac{m!\,n!}{(m + n + 1)!}$.
+
+## Further reading
+
+- OpenStax, Calculus Volume 1: [Integration](https://openstax.org/books/calculus-volume-1/pages/5-introduction).
+- NIST Digital Library of Mathematical Functions: [Calculus of one variable](https://dlmf.nist.gov/1.4) and [Beta function](https://dlmf.nist.gov/5.12).

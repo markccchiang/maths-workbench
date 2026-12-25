@@ -1,0 +1,126 @@
+id: methods-of-integration
+title: Methods of integration
+group: Integration
+order: 1
+short: Substitution, integration by parts, partial fractions, and how to see which one to use.
+words: antiderivative, indefinite integral, primitive, u-substitution, integration by parts, partial fractions, trigonometric substitution, completing the square, reduction
+keys: int(|, x); diff(|, x); apart(|); factor(|)
+
+## Summary
+
+An **antiderivative** of $f$ is a function $F$ with $F' = f$. Finding one is the reverse of taking a derivative, but there is no fixed procedure as there is for derivatives. A few methods cover most integrals of a course, and each undoes one rule for derivatives: substitution undoes the chain rule, integration by parts the product rule.
+
+Some simple functions, such as $e^{-x^2}$ and $\frac{\sin x}{x}$, have no antiderivative made of elementary functions. Their integrals over certain ranges can still be known; see [[definite-integrals]].
+
+You should know the derivatives of the elementary functions. The rules below are written with limits $a$ and $b$. Without limits, leave out the limits and the values at the ends, and add a constant $C$.
+
+## The rules
+
+Here $f$, $g$ and their first derivatives are continuous on the intervals in question.
+
+functions: int(d(f(x), x), x, a, b) = f(b) - f(a)
+  name: Fundamental theorem
+  words: Newton Leibniz
+functions: int(f(g(x))*d(g(x), x), x, a, b) = int(f(u), u, g(a), g(b))
+  name: Substitution
+  words: chain rule, change of variable
+  note: With $u = g(x)$ and $du = g'(x)\,dx$. The limits change as well.
+  try: int(x*cos(x^2), x)
+functions: int(f(x)*d(g(x), x), x, a, b) = f(b)*g(b) - f(a)*g(a) - int(d(f(x), x)*g(x), x, a, b)
+  name: Integration by parts
+  words: product rule
+  note: Choose as $f$ the part that gets simpler when you take its derivative.
+  try: int(x*exp(2*x), x)
+functions: int(f(k*x + c), x, a, b) = 1/k*int(f(u), u, k*a + c, k*b + c)
+  name: Linear substitution
+  note: For $k \ne 0$. The most used one; often done in the head.
+  try: int(cos(3*x+1), x)
+functions: int(d(f(x), x)/(1 + f(x)^2), x, a, b) = atan(f(b)) - atan(f(a))
+  name: Derivative over one plus the square
+  try: int(exp(x)/(1+exp(2*x)), x)
+
+## Basic antiderivatives
+
+value: int(x^n, x) = x^(n+1)/(n+1) for n>0
+  name: Power
+  note: It holds for every $n \ne -1$; for negative $n$, where $x \ne 0$.
+value: int(1/x, x) = log(abs(x))
+  name: One over x
+value: int(1/(x^2+a^2), x) = atan(x/a)/a for a>0
+  name: Arctangent form
+value: int(1/sqrt(a^2-x^2), x) = asin(x/a) for a>0
+  name: Arcsine form
+  note: For $|x| < a$.
+value: int(1/sqrt(x^2+a^2), x) = asinh(x/a) for a>0
+  name: Area sine form
+  note: Also written $\ln\left(x + \sqrt{x^2 + a^2}\right)$, which differs from it by a constant.
+value: int(tan(x), x) = -log(abs(cos(x)))
+  name: Tangent
+value: int(sec(x)^2, x) = tan(x)
+  name: Square of the secant
+value: int(log(x), x) = x*log(x) - x
+  name: Logarithm
+
+## How it works
+
+**Which method?** Try these in order.
+
+- **Simplify first.** Expand, cancel, or use an identity such as $\sin^2 x = \frac{1 - \cos 2x}{2}$.
+- **Look for a function and its derivative.** In $x\cos(x^2)$ the factor $x$ is, up to a constant, the derivative of the inner $x^2$: substitute.
+- **A product of different kinds**, such as $x e^x$, $x^2 \sin x$ or $x \ln x$: integrate by parts.
+- **A fraction of polynomials:** if the degree above is not smaller than the one below, divide first. Then split into partial fractions.
+- **Roots:** for $\sqrt{x}$ and $\sqrt[3]{x}$ together, let $u$ be a common root. For $\sqrt{a^2 - x^2}$ let $x = a \sin t$, for $\sqrt{a^2 + x^2}$ let $x = a \tan t$, for $\sqrt{x^2 - a^2}$ let $x = \frac{a}{\cos t}$.
+
+**Check every result by its derivative.** That is easy, and finds nearly every mistake. Two right answers may look different: they then differ by a constant.
+
+picture: plot([x*cos(x^2), sin(x^2)/2], x, 0, 3)
+  note: The function $x \cos(x^2)$ and its antiderivative $\frac{1}{2}\sin(x^2)$. Where the first is zero, the second has a level tangent.
+
+## Worked examples
+
+example: int(x*cos(x^2), x)
+  title: Substitution
+example: int(x^2*exp(3*x), x)
+  title: By parts, twice
+example: int((x+7)/(x^2-x-6), x)
+  title: Partial fractions
+example: int(1/(sqrt(x)+x^(1/3)), x)
+  title: Two different roots
+example: int(1/(x^2*sqrt(4-x^2)), x)
+  title: A trigonometric substitution
+example: int(exp(x)*sin(2*x), x)
+  title: The integral comes back
+
+## Common mistakes
+
+- **Multiplying the antiderivatives of two factors.** The integral of a product is not the product of the integrals.
+- **Forgetting $dx$ in a substitution.** With $u = 3x$, $dx = \frac{1}{3}\,du$. Without the factor the result is three times too large.
+- **Keeping the old limits.** After substituting in a definite integral, either change the limits to $g(a)$ and $g(b)$, or go back to $x$ before using them.
+- **Leaving out the absolute value.** $\ln x$ is only an antiderivative of $\frac{1}{x}$ for $x > 0$. On the two sides of a pole the constants may also differ.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Leave out the constant $C$: an added constant makes no difference here. Type your answer as you would for the solver, for example x*sin(2*x)/2 or ln(x^2+1).
+
+exercise: int({a}*x*exp(-{b}*x^2), x)
+  title: A substitution
+  with: a = 1..6; b = 1..5
+  hint: The derivative of $x^2$ is there up to a constant. Let $u$ be the exponent.
+exercise: int(x*cos({a}*x), x)
+  title: By parts
+  with: a = 2..8
+  hint: Take $x$ as the part to differentiate: what is left is an integral of $\sin$ alone.
+exercise: int(1/((x+{a})*(x+{a}+{b})), x)
+  title: Partial fractions
+  with: a = 1..4; b = 1..4
+  hint: Write the fraction as $\frac{A}{x + p} + \frac{B}{x + q}$. Here $B = -A$.
+exercise: int(1/(x^2+{a}*x+{a}^2), x)
+  title: Complete the square
+  with: a = 1..6
+  hint: $x^2 + ax + a^2 = \left(x + \frac{a}{2}\right)^2 + \frac{3a^2}{4}$. Then it is the arctangent form.
+
+## Further reading
+
+- OpenStax, Calculus Volume 2: [Techniques of integration](https://openstax.org/books/calculus-volume-2/pages/3-introduction).
+- NIST Digital Library of Mathematical Functions: [Calculus of one variable](https://dlmf.nist.gov/1.4). Short, for looking up.
+- On these pages: [[definite-integrals]] and [[improper-integrals]].

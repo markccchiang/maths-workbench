@@ -1,0 +1,112 @@
+id: limits
+title: Limits
+group: Limits and series
+order: 1
+short: What a function or a sequence tends to, and the methods for 0/0, ∞ − ∞ and 1 to the power ∞.
+words: limit, l'Hopital, L'Hôpital, indeterminate form, continuity, squeeze, sandwich, growth, asymptotic, one-sided, sequence
+keys: limit(|, x, 0); limit(|, x, oo); limit(|, x, 0, +); taylor(|, x, 0, 4)
+
+## Summary
+
+$\lim_{x \to a} f(x) = L$ means: $f(x)$ is as close to $L$ as you like when $x$ is close enough to $a$. The value $f(a)$ itself plays no part, and need not exist.
+
+If $f$ is continuous at $a$, put $a$ in. The interesting cases are those where that gives a form without a value, such as $\frac{0}{0}$, $\frac{\infty}{\infty}$, $\infty - \infty$, $0 \cdot \infty$, $1^{\infty}$ or $0^0$. Such a form says nothing about the limit: more work is needed.
+
+You should know the derivatives of the elementary functions.
+
+## Limits to remember
+
+value: limit(sin(x)/x, x, 0) = 1
+  name: Sine over its argument
+  words: sinc, small angle
+value: limit((1-cos(x))/x^2, x, 0) = 1/2
+  name: One minus cosine
+value: limit((exp(x)-1)/x, x, 0) = 1
+  name: Exponential at zero
+value: limit(log(1+x)/x, x, 0) = 1
+  name: Logarithm at one
+value: limit((1+a/x)^x, x, oo) = exp(a) for a>0
+  name: Compound growth
+  words: e, Euler's number, interest
+  note: It holds for every real $a$.
+value: limit(x^(1/x), x, oo) = 1
+  name: The x-th root of x
+value: limit(((1+x)^a-1)/x, x, 0) = a for a>0
+  name: A power near one
+  words: binomial
+  note: It holds for every real $a$.
+
+## Which grows faster
+
+value: limit(log(x)/x^a, x, oo) = 0 for a>0
+  name: Logarithm against power
+  note: Every power, however small, beats the logarithm in the end.
+value: limit(x^a*exp(-b*x), x, oo) = 0 for a>0, b>0
+  name: Power against exponential
+value: limit(x^a*log(x), x, 0, +) = 0 for a>0
+  name: Power against logarithm at zero
+
+For large $x$: $\ln x \ll x^a \ll e^{bx}$, for all positive $a$ and $b$. For whole $n$, factorials come after that: $e^{bn} \ll n! \ll n^n$.
+
+## How it works
+
+**The rule of L'Hôpital.** If $f$ and $g$ both tend to 0, or both to $\pm\infty$, and $\frac{f'}{g'}$ has a limit, then $\frac{f}{g}$ has the same limit. Here $g'$ must not be 0 near the point. Use it for $\frac{0}{0}$ and $\frac{\infty}{\infty}$ only.
+
+**With series.** Often shorter: replace each function by the start of its Taylor series. For example $\frac{\sin x - x}{x^3} = \frac{-x^3/6 + \dots}{x^3} \to -\frac{1}{6}$. See [[power-series]].
+
+**Other forms.** Turn them into a fraction first.
+
+- $0 \cdot \infty$: write $x \ln x$ as $\frac{\ln x}{1/x}$.
+- $\infty - \infty$: find a common denominator, or multiply and divide by the sum of two roots.
+- $1^{\infty}$, $0^0$, $\infty^0$: take the limit of the logarithm, and put the result into $e^{(\dots)}$.
+
+**Squeezing.** If $g \le f \le h$ and both outer functions tend to $L$, so does $f$. For example $-|x| \le x \sin\frac{1}{x} \le |x|$, so the limit at 0 is 0.
+
+picture: plot([sin(x)/x, 1-x^2/6, 1], x, -3, 3)
+  note: $\frac{\sin x}{x}$ has no value at 0, but it tends to 1. Near 0 it follows $1 - \frac{x^2}{6}$.
+
+## Worked examples
+
+example: limit((exp(x)-1-x)/x^2, x, 0)
+  title: Zero over zero
+example: limit(sqrt(x^2+3*x)-x, x, oo)
+  title: Infinity minus infinity
+example: limit((1+3/x)^(2*x), x, oo)
+  title: One to the power infinity
+example: limit((3*x^2+x)/(2*x^2-5), x, oo)
+  title: The leading terms decide
+example: limit(x^x, x, 0, +)
+  title: Zero to the power zero
+
+## Common mistakes
+
+- **Using L'Hôpital where it does not apply.** $\lim_{x \to 0} \frac{\cos x}{1 + x}$ is $1$: put 0 in. Derivatives would give $0$, which is wrong.
+- **Differentiating the quotient.** The rule takes the derivatives of top and bottom separately. It is not the quotient rule.
+- **Treating $1^{\infty}$ as 1.** $\left(1 + \frac{1}{x}\right)^x$ tends to $e$.
+- **Ignoring the side.** $\frac{1}{x}$ tends to $+\infty$ from the right of 0 and to $-\infty$ from the left. There is no limit at 0.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Type your answer as you would for the solver, for example 5/2 or exp(-3).
+
+exercise: limit(sin({a}*x)/sin({b}*x), x, 0)
+  title: Two sines
+  with: a = 2..9; b = 2..7
+  hint: $\sin u$ behaves like $u$ for small $u$.
+exercise: limit((1-cos({a}*x))/x^2, x, 0)
+  title: Zero over zero
+  with: a = 2..9
+  hint: $1 - \cos u \approx \frac{u^2}{2}$, with $u$ the argument of the cosine.
+exercise: limit(sqrt(x^2+{a}*x+{b})-x, x, oo)
+  title: Infinity minus infinity
+  with: a = 1..9; b = 1..9
+  hint: Multiply and divide by the sum $\sqrt{\dots} + x$.
+exercise: limit((1+{a}/x)^({b}*x), x, oo)
+  title: One to the power infinity
+  with: a = 1..5; b = 2..4
+  hint: The logarithm is $bx \ln\left(1 + \frac{a}{x}\right)$. What does it tend to?
+
+## Further reading
+
+- OpenStax, Calculus Volume 1: [Limits](https://openstax.org/books/calculus-volume-1/pages/2-introduction) and [L'Hôpital's rule](https://openstax.org/books/calculus-volume-1/pages/4-8-lhopitals-rule).
+- On these pages: [[convergence-tests]] and [[power-series]].

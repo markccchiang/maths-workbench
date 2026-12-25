@@ -1,0 +1,52 @@
+# 50 standard transforms from engineering and physics courses, written by hand, not taken from a reference work.
+# The definitions are in gr/kernels.py. "dev" lines may be used while building; "final" only at the end.
+dev   laplace(t^3, t, s)
+final laplace(t^4*exp(2*t), t, s) for s>2
+dev   laplace(cos(w*t), t, s)
+final laplace(sinh(a*t), t, s) for s>a
+dev   laplace(t*sin(w*t), t, s)
+final laplace(t*cos(w*t), t, s)
+dev   laplace(exp(-a*t)*cos(w*t), t, s)
+final laplace(exp(-a*t)*sin(w*t), t, s)
+dev   laplace(sqrt(t), t, s)
+final laplace(1/sqrt(t), t, s)
+dev   laplace(erf(sqrt(t)), t, s)
+final laplace(ln(t), t, s)
+dev   laplace(sin(t)/t, t, s)
+final laplace((1-exp(-t))/t, t, s)
+dev   ilaplace(1/(s^2+w^2), s, t)
+final ilaplace(s/(s^2-a^2), s, t) for a>0
+dev   ilaplace(1/(s*(s+1)), s, t)
+final ilaplace(1/(s^2*(s+1)), s, t)
+dev   ilaplace(1/(s+a)^3, s, t)
+final ilaplace(s/(s+1)^2, s, t)
+dev   ilaplace((s+2)/(s^2+4*s+5), s, t)
+final ilaplace(1/(s^2+2*s+5), s, t)
+dev   ilaplace(1/(s^2+1)^2, s, t)
+final ilaplace(s^2/(s^2+1)^2, s, t)
+dev   ilaplace(exp(-2*s)/s, s, t)
+final ilaplace(1/(s*(s^2+4)), s, t)
+dev   fourier(exp(-a*x^2), x, k)
+final fourier(exp(-a*abs(x)), x, k)
+dev   fourier(1/(x^2+a^2), x, k)
+final fourier(x*exp(-x^2), x, k)
+dev   fouriercos(exp(-x^2), x, k)
+final fouriercos(1/(1+x^2), x, k)
+dev   fouriersin(exp(-a*x), x, k)
+final fouriersin(x*exp(-x^2), x, k)
+dev   fouriercos(x^2*exp(-x), x, k)
+final fouriersin(1/x, x, k)
+dev   mellin(exp(-a*x), x, s)
+final mellin(exp(-x^2), x, s)
+dev   mellin(1/(1+x^2), x, s) for 0<s<2
+final mellin(sin(x), x, s) for 0<s<1
+dev   mellin(exp(-x)*x^2, x, s)
+final mellin(1/(1+x)^2, x, s) for 0<s<2
+dev   laplace(J(1, t), t, s)
+final laplace(t*J(0, t), t, s)
+dev   ilaplace(1/(s^4-1), s, t) for s>1
+final ilaplace(1/(s^3+1), s, t)
+dev   laplace(cos(t)^2, t, s)
+final laplace(sin(t)^3, t, s)
+dev   fourier(exp(-x^2)*cos(x), x, k)
+final fourier(1/cosh(x), x, k)

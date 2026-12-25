@@ -1,0 +1,105 @@
+id: first-order-equations
+title: Differential equations of first order
+group: Differential equations
+order: 1
+short: Equations with y′: separating the variables, the integrating factor, substitutions, and how to see which one fits.
+words: ODE, ordinary differential equation, separable, separation of variables, integrating factor, linear, Bernoulli, homogeneous, exact, logistic, growth, decay, initial value problem, direction field, slope field
+keys: dsolve(y' = |, y(x)); dsolve(y' = |, y(x), y(0)=1); field(y' = |); int(|, x)
+
+## Summary
+
+A **differential equation** of first order, $y' = f(x, y)$, gives the slope of an unknown function at each place. A solution is a function that has that slope everywhere along its graph.
+
+There are usually infinitely many solutions, with one constant $C$. A **starting value** $y(x_0) = y_0$ picks one of them. If $f$ and $\frac{\partial f}{\partial y}$ are continuous near $(x_0, y_0)$, there is exactly one solution through that point. It may exist only on a short interval.
+
+You should know [[methods-of-integration]].
+
+## Solutions to remember
+
+value: dsolve(y' = k*y, y(x)) = C1*exp(k*x) for k>0
+  name: Growth and decay
+  words: exponential, half-life, interest, radioactive
+  note: The time to double is $\frac{\ln 2}{k}$. The formula holds for every $k$; with $k < 0$ it is decay.
+value: dsolve(y' = k*(m - y), y(x), y(0)=b) = m + (b - m)*exp(-k*x) for k>0, m>0, b>0
+  name: Approach to a fixed value
+  words: Newton's law of cooling, charging a capacitor
+  note: For $k > 0$ every solution tends to $m$. The formula holds for all real $k$, $m$ and $b$.
+value: dsolve(y' = k*y*(1 - y/m), y(x), y(0)=b) = m/(1 + (m/b - 1)*exp(-k*x)) for k>0, m>b, b>0, m>0
+  name: Logistic growth
+  words: population, carrying capacity, sigmoid
+value: dsolve(y' + a*y = exp(b*x), y(x)) = C1*exp(-a*x) + exp(b*x)/(a + b) for a>0, b>0
+  name: Linear, with an exponential on the right
+value: dsolve(x*y' = a*y, y(x)) = C1*x^a for a>0
+  name: Power
+  note: For $x > 0$.
+
+## Which method fits
+
+- **Separable**, $y' = g(x)\,h(y)$. Write $\int \frac{dy}{h(y)} = \int g(x)\,dx$, integrate, and solve for $y$.
+- **Linear**, $y' + p(x)\,y = q(x)$. Multiply by the integrating factor $\mu = e^{\int p\,dx}$.
+- **Bernoulli**, $y' + p(x)\,y = q(x)\,y^n$. With $v = y^{1-n}$ it becomes linear.
+- **Homogeneous**, $y' = F\left(\frac{y}{x}\right)$. With $v = \frac{y}{x}$ it becomes separable.
+- **Exact**, $M + N y' = 0$ with $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$. Find $\varphi$ with $\frac{\partial \varphi}{\partial x} = M$ and $\frac{\partial \varphi}{\partial y} = N$. The solutions are $\varphi(x, y) = C$.
+
+Many equations fit none of these and have no solution made of known functions. Then use [[numerical-solutions]].
+
+## How it works
+
+functions: d(exp(f(x))*g(x), x) = exp(f(x))*(d(g(x), x) + d(f(x), x)*g(x))
+  name: Why the integrating factor works
+  note: With $f' = p$ and $g = y$, the left side of the equation times $\mu$ is the derivative of one product. So one integration is enough.
+
+**Constant solutions.** Dividing by $h(y)$ loses the solutions where $h(y) = 0$. Look for them first: for $y' = y^2$ it is $y = 0$.
+
+**Without solving.** The direction field shows a short line with the right slope at many places, and the solutions follow it. Often that answers the question, such as whether all solutions tend to the same value.
+
+picture: field(y' = x - y, [x,-3,3], [y,-3,3])
+  note: The field of $y' = x - y$. All solutions approach the line $y = x - 1$, which is a solution itself.
+
+## Worked examples
+
+example: dsolve(y' = x*y^2, y(x), y(0)=1)
+  title: Separable
+  note: The solution reaches infinity at $x = \sqrt{2}$, although the equation looks harmless there.
+example: dsolve(y' + 2*y = x, y(x), y(0)=1)
+  title: Linear, with the integrating factor
+example: dsolve(y' + y = x*y^2, y(x), y(0)=1/2)
+  title: Bernoulli
+example: dsolve(y' = y/x + exp(-y/x), y(x), y(1)=0)
+  title: Homogeneous
+example: dsolve(2*x*y + x^2*y' = 3*x^2, y(x), y(1)=3)
+  title: Exact
+
+## Common mistakes
+
+- **Adding the constant too late.** Add $C$ when you integrate, not at the end. From $\ln|y| = x^2 + C$ comes $y = C_1 e^{x^2}$ and not $e^{x^2} + C$.
+- **Forgetting to bring it into the form** $y' + p\,y = q$ before you read off $p$. In $x y' + 2y = x$ it is $p = \frac{2}{x}$.
+- **Losing constant solutions** when dividing.
+- **Trusting a solution past a gap.** A solution with a starting value lives on one interval without gaps. $\frac{1}{1 - x}$ with $y(0) = 1$ ends at $x = 1$.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Type the solution as you would for the solver, for example 3*exp(2*x).
+
+exercise: dsolve(y' = {a}*x*y, y(x), y(0)={b})
+  title: Separable
+  with: a = -4..6; b = 1..5
+  hint: $\int \frac{dy}{y} = \int a x\,dx$, with $a$ the number in the equation.
+exercise: dsolve(y' = {a}*x/y, y(x), y(0)={b})
+  title: Separable, with a root
+  with: a = 1..6; b = 1..5
+  hint: Multiply by $y$ and integrate both sides. The starting value fixes the sign of the root.
+exercise: dsolve(y' + {a}*y = {b}, y(x), y(0)={c})
+  title: Approach to a fixed value
+  with: a = 1..5; b = 1..6; c = -3..3
+  hint: The constant solution is the value that all others approach.
+exercise: dsolve(x*y' + {a}*y = x, y(x), y(1)={b})
+  title: Linear
+  with: a = 1..4; b = 1..5
+  hint: Divide by $x$ first. The integrating factor is a power of $x$.
+
+## Further reading
+
+- OpenStax, Calculus Volume 2: [Differential equations](https://openstax.org/books/calculus-volume-2/pages/4-introduction) and [First-order linear equations](https://openstax.org/books/calculus-volume-2/pages/4-5-first-order-linear-equations).
+- MIT OpenCourseWare: [Differential equations](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/), a full course with videos.
+- On these pages: [[linear-equations]] and [[numerical-solutions]].

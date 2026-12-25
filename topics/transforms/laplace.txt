@@ -1,0 +1,148 @@
+id: laplace-transform
+title: The Laplace transform
+group: Transforms
+order: 1
+short: A function of time becomes a function of s: the basic pairs, the rules for derivatives, shifts and steps, periodic functions, and convolution.
+words: Laplace, transform, s-domain, unit step, Heaviside, switching, delay, shift theorem, periodic, square wave, sawtooth, convolution, exponential order, Gamma function, transfer function, signal, circuit
+keys: laplace(|, t, s); laplace(heaviside(t-|)*, t, s); laplace(t*|, t, s)
+
+## Summary
+
+The **Laplace transform** of a function $f(t)$, given for $t \ge 0$, is
+
+$F(s) = \mathcal{L}[f](s) = \int_0^{\infty} f(t)\,e^{-st}\,dt$.
+
+- It exists when $f$ is made of finitely many continuous pieces on every finite interval and grows at most like $e^{ct}$. Then the integral converges for $s > c$. A function such as $e^{t^2}$ has no transform.
+- It is **linear**: the transform of $a f + b g$ is $a F + b G$.
+- It turns a derivative into a multiplication by $s$. A linear differential equation with constant coefficients becomes an equation of algebra for $F$, with the starting values already inside.
+
+You should know [[improper-integrals]] and integration by parts.
+
+## Basic pairs
+
+value: laplace(1, t, s) = 1/s for s>0
+  name: A constant
+value: laplace(t^n, t, s) = factorial(n)/s^(n+1) for n integer, n>=0, s>0
+  name: Powers
+value: laplace(t^(p-1), t, s) = gamma(p)/s^p for p>0, s>0
+  name: Any power
+  words: Gamma function, square root
+  note: With $p = \frac{1}{2}$: the transform of $\frac{1}{\sqrt{t}}$ is $\sqrt{\frac{\pi}{s}}$.
+value: laplace(exp(-a*t), t, s) = 1/(s+a) for a>0, s>0
+  name: Exponential decay
+  note: The same holds for growth, $e^{at}$ with $\frac{1}{s-a}$, where $s > a$.
+value: laplace(sin(w*t), t, s) = w/(s^2+w^2) for w>0, s>0
+  name: Sine
+value: laplace(cos(w*t), t, s) = s/(s^2+w^2) for w>0, s>0
+  name: Cosine
+value: laplace(heaviside(t-a), t, s) = exp(-a*s)/s for a>0, s>0
+  name: A step at $t = a$
+  words: unit step, Heaviside, switch on
+
+## Rules
+
+The rules below hold for continuous functions of at most exponential growth, and for $s$ large enough; the rule for derivatives needs $f'$ to be continuous as well. Each was tested with random smooth functions.
+
+functions: laplace(d(f(t), t), t, s) = s*laplace(f(t), t, s) - f(0)
+  name: Derivative
+  words: differentiation, starting value, initial value
+functions: laplace(exp(a*t)*f(t), t, s) = laplace(f(t), t, s - a)
+  name: Shift in s
+  words: first shift theorem, damping, exponential factor
+functions: laplace(t*f(t), t, s) = -d(laplace(f(t), t, s), s)
+  name: Multiplying by t
+functions: laplace(int(f(u), u, 0, t), t, s) = laplace(f(t), t, s)/s
+  name: Integral from 0 to t
+functions: laplace(f(a*t), t, s) = laplace(f(t), t, s/a)/a
+  name: Change of scale
+functions: laplace(int(f(u)*g(t - u), u, 0, t), t, s) = laplace(f(t), t, s)*laplace(g(t), t, s)
+  name: Convolution
+  words: convolution theorem, product, Faltung
+
+Applying the rule for derivatives twice gives $\mathcal{L}[f''](s) = s^2 F(s) - s f(0) - f'(0)$. The integral in the last rule is the **convolution** $(f * g)(t)$. It describes the output of a linear system that answers the input $f$ with the response $g$.
+
+## Steps and delays
+
+The **unit step** $\theta(t - a)$, typed as heaviside(t-a), is 0 before $t = a$ and 1 after. It switches things on: $\theta(t - a)\,g(t)$ is $g$ from $t = a$ on, and $\theta(t - a) - \theta(t - b)$ is a box from $a$ to $b$.
+
+A function that is delayed by $a > 0$ gets the factor $e^{-as}$: the transform of $\theta(t - a)\,f(t - a)$ is $e^{-as} F(s)$. This is the **second shift rule**.
+
+value: laplace(heaviside(t-a)*(t-a), t, s) = exp(-a*s)/s^2 for a>0, s>0
+  name: A delayed ramp
+value: laplace(heaviside(t-a)*sin(t-a), t, s) = exp(-a*s)/(s^2+1) for a>0, s>0
+  name: A delayed sine
+
+To use the rule, write the function in terms of $t - a$ first. For example $\theta(t - 2)\,t = \theta(t - 2)\,\big((t - 2) + 2\big)$.
+
+## Periodic functions
+
+If $f(t + T) = f(t)$ for every $t$, the integral over $(0, \infty)$ is a sum over the periods, and each period gives the first one times $e^{-sT}$ once more. The geometric series adds up to
+
+$F(s) = \frac{1}{1 - e^{-sT}} \int_0^T f(t)\,e^{-st}\,dt$.
+
+Only one period has to be integrated. This is how square waves, sawtooth waves and rectified sines are transformed, with the period cut into the pieces where $f$ has one formula.
+
+value: laplace(abs(sin(w*t)), t, s) = w/((s^2+w^2)*tanh(pi*s/(2*w))) for w>0, s>0
+  name: A rectified sine
+  words: full-wave rectifier, absolute value, periodic
+value: laplace(sign(sin(w*t)), t, s) = tanh(pi*s/(2*w))/s for w>0, s>0
+  name: A square wave
+  words: square wave, switching, periodic
+value: laplace(t - floor(t), t, s) = 1/s^2 - 1/(s*(exp(s)-1)) for s>0
+  name: A sawtooth
+  words: sawtooth, fractional part, periodic
+
+## Worked examples
+
+example: laplace(t^2*exp(-3*t), t, s)
+  title: A power times an exponential
+example: laplace(exp(-2*t)*cos(3*t), t, s)
+  title: A damped oscillation
+example: laplace(t*sin(2*t), t, s)
+  title: Multiplying by t
+example: laplace(heaviside(t-2)*t, t, s)
+  title: Switched on at t = 2
+  note: Write $t = (t - 2) + 2$ and use the second shift rule.
+example: laplace(sinh(t)/t, t, s) for s>1
+  title: Dividing by t
+  note: Dividing by $t$ integrates the transform from $s$ to infinity.
+example: laplace(heaviside(sin(pi*t)), t, s)
+  title: A square wave
+  note: On for $0 < t < 1$, off for $1 < t < 2$, and again: the period is 2.
+example: laplace(abs(sin(2*t)), t, s)
+  title: A rectified sine
+example: laplace(sqrt(t)*exp(-t), t, s)
+  title: A half-integer power
+
+## Common mistakes
+
+- **Shifting the wrong way.** The factor $e^{at}$ moves $F$ to $F(s - a)$, not $F(s + a)$.
+- **A delay without $t - a$.** $\theta(t - a)\,f(t)$ is not $e^{-as} F(s)$. Rewrite $f(t)$ in terms of $t - a$ first.
+- **Losing the starting values.** The transform of $f'$ is $sF - f(0)$, not $sF$.
+- **Forgetting where it holds.** The transform of $e^{3t}$ is $\frac{1}{s - 3}$ for $s > 3$ only. Below that the integral diverges.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Write the answer in $s$, for example 2/(s+1)^3.
+
+exercise: laplace(t^2*exp(-{a}*t), t, s)
+  title: A power and an exponential
+  with: a = 1..6
+  hint: Use $\frac{2}{s^3}$ and shift $s$ by $a$.
+exercise: laplace(exp(-{a}*t)*sin({b}*t), t, s)
+  title: A damped sine
+  with: a = 1..5; b = 1..5
+  hint: Shift the transform of the sine.
+exercise: laplace({a}*cos({b}*t) + {c}, t, s)
+  title: Linearity
+  with: a = 1..6; b = 1..4; c = 1..5
+  hint: Transform each term.
+exercise: laplace(heaviside(t-{a})*(t-{a})^2, t, s)
+  title: A delayed parabola
+  with: a = 1..6
+  hint: The transform of $t^2$ is $\frac{2}{s^3}$. The delay adds a factor.
+
+## Further reading
+
+- NIST Digital Library of Mathematical Functions: [Integral transforms](https://dlmf.nist.gov/1.14).
+- On these pages: [[inverse-laplace-transform]], [[linear-equations]].

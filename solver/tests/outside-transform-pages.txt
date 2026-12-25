@@ -1,0 +1,65 @@
+# 48 problems of a course on integral transforms, 12 for each of the four topic pages planned for this group: the Laplace transform,
+# the inverse Laplace transform, the Fourier transform, Fourier sine and cosine transforms with the Mellin transform.
+# Written on 2026-12-21 and committed before the pages and before the solver ran on any of them. None is in outside-transforms.txt,
+# the other outside sets or the user's guide.
+# The definitions are those of the solver (gr/kernels.py): fourier(f, x, k) = 1/sqrt(2 pi) * integral of f(x) e^(i k x) over the line,
+# fouriersin and fouriercos with sqrt(2/pi) over (0, oo), mellin(f, x, s) = integral of f(x) x^(s-1) over (0, oo).
+# heaviside(z) is 1 for z > 0 and 0 for z < 0, and floor(z) the largest whole number <= z. The solver does not read either yet: these
+# lines are here because courses use them.
+# A line is:  HALF PROBLEM => REFERENCE. The references were worked out by hand; tests/run_transforms.py --references compares each with
+# the defining integral, calculated by mpmath alone, at several values of s or k (for ilaplace: the Laplace transform of the reference).
+# Eight final lines (six Fourier transforms and two with steps) were replaced on 2026-12-21, after the old ones had been solved by mistake
+# (docs/results.md).
+# "dev" may be used while improving the solver, "final" is held back. Written by the solver's author: independent of the code, not of the person.
+# -- the Laplace transform
+dev   laplace(t^2*cosh(t), t, s) for s>1 => 1/(s-1)^3 + 1/(s+1)^3
+final laplace(t*sinh(2*t), t, s) for s>2 => 4*s/(s^2-4)^2
+dev   laplace(exp(-t)*sin(t)^2, t, s) => (1/(s+1) - (s+1)/((s+1)^2+4))/2
+final laplace(cos(t)^3, t, s) => (3*s/(s^2+1) + s/(s^2+9))/4
+dev   laplace(heaviside(t-2)*(t-2)^2, t, s) => 2*exp(-2*s)/s^3
+final laplace(heaviside(t-3)*exp(t), t, s) for s>1 => exp(3-3*s)/(s-1)
+dev   laplace(abs(sin(t)), t, s) => coth(pi*s/2)/(s^2+1)
+final laplace(t - floor(t), t, s) => 1/s^2 - exp(-s)/(s*(1-exp(-s)))
+dev   laplace(sin(2*t)/t, t, s) => atan(2/s)
+final laplace((exp(-t) - exp(-2*t))/t, t, s) => ln((s+2)/(s+1))
+dev   laplace(t^(3/2)*exp(-t), t, s) => 3*sqrt(pi)/(4*(s+1)^(5/2))
+final laplace(sin(sqrt(t)), t, s) => sqrt(pi)/(2*s^(3/2))*exp(-1/(4*s))
+# -- the inverse Laplace transform
+dev   ilaplace((3*s+1)/((s-1)*(s^2+1)), s, t) => 2*exp(t) - 2*cos(t) + sin(t)
+final ilaplace((s^2+2)/(s*(s^2+4)), s, t) => 1/2 + cos(2*t)/2
+dev   ilaplace(1/(s^2+4*s+13), s, t) => exp(-2*t)*sin(3*t)/3
+final ilaplace((s+1)/(s^2-2*s+10), s, t) => exp(t)*(cos(3*t) + 2*sin(3*t)/3)
+dev   ilaplace(1/(s+2)^4, s, t) => t^3*exp(-2*t)/6
+final ilaplace((2*s+3)/(s+1)^3, s, t) => exp(-t)*(2*t + t^2/2)
+dev   ilaplace(exp(-3*s)/(s+2), s, t) => heaviside(t-3)*exp(-2*(t-3))
+final ilaplace((exp(-s)-exp(-3*s))/s^2, s, t) => heaviside(t-1)*(t-1) - heaviside(t-3)*(t-3)
+dev   ilaplace(1/(s^2*(s^2+1)), s, t) => t - sin(t)
+final ilaplace(1/((s^2+1)*(s^2+4)), s, t) => (sin(t) - sin(2*t)/2)/3
+dev   ilaplace(1/sqrt(s), s, t) => 1/sqrt(pi*t)
+final ilaplace(ln((s+1)/s), s, t) => (1 - exp(-t))/t
+# -- the Fourier transform
+dev   fourier(abs(x)*exp(-abs(x)), x, k) => sqrt(2/pi)*(1-k^2)/(1+k^2)^2
+final fourier(exp(-x^2/4), x, k) => sqrt(2)*exp(-k^2)
+dev   fourier(heaviside(1-x^2), x, k) => sqrt(2/pi)*sin(k)/k
+final fourier(heaviside(2-abs(x)), x, k) => sqrt(2/pi)*sin(2*k)/k
+dev   fourier(exp(-(x-1)^2), x, k) => exp(I*k)*exp(-k^2/4)/sqrt(2)
+final fourier(1/(x^2-2*x+5), x, k) => sqrt(pi/2)*exp(-2*abs(k))*exp(I*k)/2
+dev   fourier(x/(x^2+1), x, k) => I*sqrt(pi/2)*sign(k)*exp(-abs(k))
+final fourier(x*exp(-abs(x)), x, k) => 2*I*sqrt(2/pi)*k/(1+k^2)^2
+dev   fourier(exp(-abs(x))*cos(x), x, k) => (1/(1+(k+1)^2) + 1/(1+(k-1)^2))/sqrt(2*pi)
+final fourier(1/(x^4+1), x, k) => sqrt(pi)/2*exp(-abs(k)/sqrt(2))*(cos(k/sqrt(2))+sin(abs(k)/sqrt(2)))
+dev   fourier(1/cosh(x)^2, x, k) => sqrt(pi/2)*k/sinh(pi*k/2)
+final fourier(heaviside(x)*x*exp(-2*x), x, k) => 1/(sqrt(2*pi)*(2-I*k)^2)
+# -- Fourier sine and cosine transforms, the Mellin transform
+dev   fouriercos(exp(-x)*cos(x), x, k) => (1/(1+(k+1)^2) + 1/(1+(k-1)^2))/sqrt(2*pi)
+final fouriersin(1/(x*(x^2+1)), x, k) => sqrt(pi/2)*(1-exp(-k))
+dev   fouriercos(heaviside(1-x), x, k) => sqrt(2/pi)*sin(k)/k
+final fouriersin(heaviside(1-x), x, k) => sqrt(2/pi)*(1-cos(k))/k
+dev   fouriercos(exp(-x)/sqrt(x), x, k) => sqrt((sqrt(1+k^2)+1)/(1+k^2))
+final fouriersin(x^2*exp(-x), x, k) => 2*sqrt(2/pi)*(3*k-k^3)/(1+k^2)^3
+dev   mellin(1/(1+x^4), x, s) for 0<s<4 => pi/(4*sin(pi*s/4))
+final mellin(1/(1+x)^4, x, s) for 0<s<4 => gamma(s)*gamma(4-s)/6
+dev   mellin(ln(1+x), x, s) for -1<s<0 => pi/(s*sin(pi*s))
+final mellin(exp(-x)*cos(x), x, s) for s>0 => gamma(s)*cos(pi*s/4)/2^(s/2)
+dev   mellin(heaviside(1-x), x, s) for s>0 => 1/s
+final mellin(1/(exp(x)-1), x, s) for s>1 => gamma(s)*zeta(s)

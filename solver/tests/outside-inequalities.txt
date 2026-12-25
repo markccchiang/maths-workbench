@@ -1,0 +1,32 @@
+# Inequalities in one unknown with all their real solutions, written before the solver could read any. ( ) leaves an end out,
+# [ ] includes it, U joins; "every 2*pi" means the same again after each whole multiple. References checked by a separate program.
+final solve(3*x-7<5, x) => (-oo,4)
+final solve(5-2*x>=1, x) => (-oo,2]
+final solve(x^2-5*x+6<0, x) => (2,3)
+final solve(x^2>=9, x) => (-oo,-3] U [3,oo)
+final solve(x^2+x+1>0, x) => (-oo,oo)
+final solve(x^2+1<0, x) => none
+final solve(x^2-4*x+4<=0, x) => [2,2]
+final solve(x^2-4*x+4>0, x) => (-oo,2) U (2,oo)
+final solve(x^3-4*x>0, x) => (-2,0) U (2,oo)
+final solve((x-1)*(x+2)^2*(x-3)<=0, x) => [-2,-2] U [1,3]
+final solve(x^2-2*x-1<0, x) => (1-sqrt(2),1+sqrt(2))
+final solve((x-1)/(x+2)>0, x) => (-oo,-2) U (1,oo)
+final solve((2*x+1)/(x-3)<=1, x) => [-4,3)
+final solve(1/x<2, x) => (-oo,0) U (1/2,oo)
+final solve(x>1/x, x) => (-1,0) U (1,oo)
+final solve(abs(x-3)<2, x) => (1,5)
+final solve(abs(2*x+1)>=7, x) => (-oo,-4] U [3,oo)
+final solve(abs(x)<abs(x-4), x) => (-oo,2)
+final solve(abs(x^2-4)<3, x) => (-sqrt(7),-1) U (1,sqrt(7))
+final solve(sqrt(x+2)>x, x) => [-2,2)
+final solve(sqrt(2*x-1)<=3, x) => [1/2,5]
+final solve(2^x>8, x) => (3,oo)
+final solve(exp(2*x)-3*exp(x)+2<0, x) => (0,log(2))
+final solve(ln(x)<1, x) => (0,exp(1))
+final solve(ln(x-1)+ln(x+1)>ln(3), x) => (2,oo)
+final solve(sin(x)>1/2, x) => (pi/6,5*pi/6) every 2*pi
+final solve(cos(x)<=0, x) => [pi/2,3*pi/2] every 2*pi
+final solve(tan(x)>1, x) => (pi/4,pi/2) every pi
+final solve(-1<2*x+3<=7, x) => (-2,2]
+final solve([x^2<9, x>1], x) => (1,3)

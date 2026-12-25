@@ -1,0 +1,103 @@
+id: systems-of-equations
+title: Systems of differential equations
+group: Differential equations
+order: 3
+short: Several unknown functions at once: eigenvalues, phase portraits, and whether an equilibrium is stable.
+words: linear system, eigenvalue, eigenvector, matrix exponential, phase plane, phase portrait, equilibrium, fixed point, critical point, stability, saddle, node, spiral, focus, centre, center, Lotka Volterra, predator prey, pendulum, linearization, Jacobian
+keys: dsolve([x' = |, y' = ], [x(t), y(t)]); field([x' = |, y' = ]); eigenvalues([[|, ],[ , ]])
+
+## Summary
+
+Two quantities that influence each other lead to a **system**: $x' = f(x, y)$, $y' = g(x, y)$. The pair $(x(t), y(t))$ moves along a curve in the plane, an **orbit**. A picture of the orbits is a **phase portrait**.
+
+A linear system with constant coefficients is $X' = AX$ with a matrix $A$. If $A v = \lambda v$, then $X = e^{\lambda t} v$ is a solution. So the **eigenvalues** of $A$ decide everything. Two independent eigenvectors give all solutions: $C_1 e^{\lambda_1 t} v_1 + C_2 e^{\lambda_2 t} v_2$.
+
+An equation of higher order is a system too: with $v = y'$, the equation $y'' = f(y, y')$ becomes $y' = v$, $v' = f(y, v)$.
+
+You should know [[linear-equations]] and eigenvalues.
+
+## Solutions to remember
+
+value: dsolve([x' = -w*y, y' = w*x], [x(t), y(t)], x(0)=a, y(0)=b) = [a*cos(w*t) - b*sin(w*t), a*sin(w*t) + b*cos(w*t)] for w>0, a>0, b>0
+  name: Rotation
+  note: The distance from the origin stays the same. One turn takes the time $\frac{2\pi}{w}$. The formula holds for all real $a$, $b$ and $w$.
+value: dsolve([x' = a*x + b*y, y' = b*x + a*y], [x(t), y(t)]) = [C1*exp((a+b)*t) + C2*exp((a-b)*t), C1*exp((a+b)*t) - C2*exp((a-b)*t)] for a>0, b>0
+  name: Two equal partners
+  words: symmetric, coupled, normal modes
+  note: The sum $x + y$ and the difference $x - y$ each follow an equation of their own. The signs of $a$ and $b$ do not matter.
+value: dsolve([x' = a*x + y, y' = a*y], [x(t), y(t)], x(0)=b, y(0)=c) = [(b + c*t)*exp(a*t), c*exp(a*t)] for a>0, b>0, c>0
+  name: A double eigenvalue with one eigenvector
+  note: The formula holds for all real $a$, $b$ and $c$.
+  words: defective, Jordan
+
+## The kinds of equilibria
+
+At an **equilibrium** $f = g = 0$, and nothing moves. Close to it the system behaves like the linear one whose matrix holds the partial derivatives of $f$ and $g$ there. Let $\lambda_1$ and $\lambda_2$ be its eigenvalues, $T$ its trace and $D$ its determinant.
+
+- **Saddle point**: real eigenvalues of opposite sign, $D < 0$. Unstable.
+- **Node**: real ones of the same sign, $0 < 4D \le T^2$. Stable if they are negative.
+- **Spiral**: $\alpha \pm i\beta$ with $\alpha \ne 0$, so $4D > T^2$. Stable if $\alpha < 0$.
+- **Centre**: purely imaginary, $T = 0$ and $D > 0$. The orbits are closed.
+
+In short: **stable if $T < 0$ and $D > 0$**.
+
+For a nonlinear system the linear part settles the kind, except for a centre or an eigenvalue 0. There the neglected terms decide.
+
+## How it works
+
+**The matrix exponential.** The solution of $X' = AX$ with $X(0) = X_0$ is $X = e^{At} X_0$, with $e^{At} = I + At + \frac{(At)^2}{2!} + \dots$ If $A = PDP^{-1}$ with a diagonal $D$, then $e^{At} = P e^{Dt} P^{-1}$.
+
+**By elimination.** Take the derivative of one equation and put in the other. A system of two becomes one equation of second order, whose characteristic equation is $\lambda^2 - T\lambda + D = 0$.
+
+**With a right side**, $X' = AX + F(t)$: add one solution of the full system, as for a single equation.
+
+picture: field([x' = y, y' = -sin(x) - y/5], [x,-8,8], [y,-4,4])
+  note: A damped pendulum, with the angle across and its speed upwards. Hanging down is a stable spiral, standing upright a saddle point.
+
+## Worked examples
+
+example: dsolve([x' = x + y, y' = 4*x + y], [x(t), y(t)], x(0)=2, y(0)=0)
+  title: Two real eigenvalues
+example: dsolve([x' = -x + 2*y, y' = -2*x - y], [x(t), y(t)], x(0)=1, y(0)=1)
+  title: Complex eigenvalues
+example: dsolve([x' = 2*x + y, y' = -x + 4*y], [x(t), y(t)], x(0)=1, y(0)=0)
+  title: A double eigenvalue
+example: dsolve([x'' = -2*x + y, y'' = x - 2*y], [x(t), y(t)], x(0)=1, x'(0)=0, y(0)=0, y'(0)=0)
+  title: Two coupled springs
+example: field([x' = x*(1 - y/2), y' = y*(x/4 - 1/2)], [x,0,6], [y,0,5])
+  title: Predators and prey
+  note: The prey $x$ grows when there are few predators $y$. Here the orbits are in fact closed: $\frac{x}{4} - \frac{1}{2} \ln x + \frac{y}{2} - \ln y$ stays the same along each.
+
+## Common mistakes
+
+- **Mixing up the two eigenvectors.** Each belongs to its own eigenvalue and stays in one term.
+- **Forgetting the term with $t$** when a double eigenvalue has only one eigenvector.
+- **Calling a saddle stable** because some orbits run towards it. Only two do; all others leave.
+- **Trusting the linear part at a centre.** $x' = -y + x^3$, $y' = x + y^3$ has the linear part of a centre, but its orbits spiral outwards.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Type both functions in brackets, for example [exp(2*t), 3*exp(2*t)].
+
+exercise: dsolve([x' = {a}*x + {b}*y, y' = {b}*x + {a}*y], [x(t), y(t)], x(0)=1, y(0)=0)
+  title: Two equal partners
+  with: a = -3..3; b = 1..4
+  hint: Find $x + y$ and $x - y$ first.
+exercise: dsolve([x' = -{a}*y, y' = {a}*x], [x(t), y(t)], x(0)={b}, y(0)={c})
+  title: Rotation
+  with: a = 1..5; b = 1..4; c = -3..3
+  hint: Take the derivative of the first equation and put in the second.
+exercise: dsolve([x' = {a}*x, y' = {b}*x + {a}*y], [x(t), y(t)], x(0)=1, y(0)={c})
+  title: One after the other
+  with: a = -3..3; b = 1..5; c = -2..2
+  hint: The first equation stands alone. Then solve the second, which is linear.
+exercise: field([x' = {a}*x + {b}*y, y' = {c}*x])
+  title: Which kind?
+  ask: What kind of equilibrium is the origin?
+  with: a = -4..4; b = 1..3; c = -5..3
+  hint: Work out the trace and the determinant of the matrix.
+
+## Further reading
+
+- MIT OpenCourseWare: [Differential equations](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/), with a unit on systems.
+- On these pages: [[linear-equations]] and [[numerical-solutions]].

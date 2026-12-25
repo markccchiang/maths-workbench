@@ -1,0 +1,107 @@
+id: convergence-tests
+title: Tests for convergence
+group: Limits and series
+order: 2
+short: Does an infinite sum have a value? Seven tests, and which one to try first.
+words: infinite series, convergence, divergence, ratio test, root test, d'Alembert, Cauchy, comparison test, integral test, p-series, harmonic series, alternating series, Leibniz test, absolute convergence, conditional convergence, Dirichlet test, term test
+keys: converges(|, k, 1, oo); sum(|, k, 1, oo); limit(|, k, oo)
+
+## Summary
+
+The value of an infinite sum $\sum_{k=1}^{\infty} a_k$ is the limit of its partial sums $a_1 + a_2 + \dots + a_n$. If that limit exists, the series **converges**; otherwise it **diverges**.
+
+It converges **absolutely** if $\sum |a_k|$ converges too. If only the sum with its signs converges, it converges **conditionally**: the terms cancel each other, and their order matters.
+
+A finite number of terms never decides. Only what happens far out counts.
+
+You should know [[limits]].
+
+## Sums to compare with
+
+value: sum(q^k, k, 0, oo) = 1/(1-q) for 0<q<1
+  name: Geometric series
+  note: It converges for $|q| < 1$, with the same value, and diverges for $|q| \ge 1$.
+value: sum(1/k^2, k, 1, oo) = pi^2/6
+  name: Squares
+  words: Basel problem, Euler, zeta
+value: sum(1/(k*(k+1)), k, 1, oo) = 1
+  name: A telescoping sum
+  note: $\frac{1}{k(k+1)} = \frac{1}{k} - \frac{1}{k+1}$: all but the first term cancel.
+value: sum((-1)^(k+1)/k, k, 1, oo) = log(2)
+  name: Alternating harmonic series
+  note: It converges conditionally. Without the signs it is the harmonic series, which diverges.
+
+**The p-series** $\sum \frac{1}{k^p}$ converges for $p > 1$ and diverges for $p \le 1$. The case $p = 1$ is the **harmonic series**. It grows like $\ln n$, so slowly that adding numbers would never show it.
+
+## The tests
+
+Let $a_k$ be the terms. The comparison tests and the integral test are for terms $\ge 0$; use them on $|a_k|$ to show absolute convergence.
+
+- **Term test.** If $a_k$ does not tend to 0, the series diverges. If it does, nothing is decided.
+- **Ratio test.** Let $\left|\frac{a_{k+1}}{a_k}\right| \to \rho$. For $\rho < 1$ it converges absolutely, for $\rho > 1$ it diverges, and $\rho = 1$ decides nothing. Best for factorials and powers $c^k$.
+- **Root test.** The same with $\sqrt[k]{|a_k|} \to \rho$. Best for terms of the form $(\dots)^k$.
+- **Comparison.** If $0 \le a_k \le b_k$ and $\sum b_k$ converges, so does $\sum a_k$. If $\sum a_k$ diverges, so does $\sum b_k$.
+- **Limit comparison.** If $\frac{a_k}{b_k}$ tends to a positive number, both converge or both diverge. Take the leading powers as $b_k$.
+- **Integral test.** If $f$ is positive and decreasing and $a_k = f(k)$, then $\sum a_k$ and $\int^{\infty} f(x)\,dx$ behave alike. Best for logarithms.
+- **Alternating series (Leibniz).** If $b_k$ decreases to 0, then $\sum (-1)^k b_k$ converges. The error after a partial sum is at most the first term left out.
+
+## How it works
+
+**Why the ratio test works.** If the ratios tend to $\rho < 1$, then from some place on every term is at most $q$ times the one before, with $\rho < q < 1$. So the rest is smaller than a geometric series. With $\rho > 1$ the terms grow.
+
+**Which first?** Look at the term test. Then: factorials or $c^k$, ratio; $(\dots)^k$, root; powers of $k$, limit comparison; logarithms, integral test; changing signs, absolute convergence first, and then Leibniz.
+
+picture: plot([1/x, 1/x^2], x, 1, 8)
+  note: The integral test compares the sum with the area under the curve. The area under $\frac{1}{x}$ grows without end, the area under $\frac{1}{x^2}$ does not.
+
+## Worked examples
+
+example: converges(k^2/2^k, k, 1, oo)
+  title: Ratio test or root test
+example: converges((2*k+1)/(k^3+4), k, 1, oo)
+  title: Limit comparison
+example: converges(1/(k*ln(k)), k, 2, oo)
+  title: Integral test
+example: converges((-1)^k/k, k, 1, oo)
+  title: Alternating, and conditional
+example: converges(2^k*k!/k^k, k, 1, oo)
+  title: Factorials
+example: converges((-1)^k*k/(2*k+1), k, 1, oo)
+  title: The signs do not help
+
+## Common mistakes
+
+- **"The terms tend to 0, so it converges."** The harmonic series is the standard counterexample.
+- **Deciding with $\rho = 1$.** The ratio and root tests say nothing then. Every p-series has $\rho = 1$, whether it converges or not.
+- **Leibniz without "decreasing".** Tending to 0 is not enough. $\sum \frac{(-1)^k}{\sqrt{k} + (-1)^k}$, from $k = 2$, has alternating terms that tend to 0, and it diverges.
+- **Rearranging a conditionally convergent series.** In another order it can have any value at all (Riemann).
+
+## Exercises
+
+The numbers are random, and the solver has decided and checked each problem.
+
+exercise: converges(k^{p}/{c}^k, k, 1, oo)
+  title: Power against exponential
+  ask: Does the series converge?
+  with: p = 1..6; c = 2..5
+  hint: Use the ratio test. The quotient of the powers of $k$ tends to 1.
+exercise: converges((-1)^k*k^{p}/(k^{q}+{c}), k, 1, oo)
+  title: With signs
+  ask: Does the series converge, and absolutely or only conditionally?
+  with: p = 0..2; q = 1..4; c = 1..5
+  hint: Compare the sizes with a power of $k$. Then ask whether the signs help.
+exercise: converges(1/(k*ln(k)^{q}), k, 2, oo)
+  title: Logarithms
+  ask: Does the series converge?
+  with: q = 1..6
+  hint: In the integral let $u = \ln x$.
+exercise: converges(({a}*k+1)^k/({b}*k+3)^k, k, 1, oo)
+  title: A power k
+  ask: Does the series converge?
+  with: a = 1..5; b = 1..5
+  hint: Use the root test.
+
+## Further reading
+
+- OpenStax, Calculus Volume 2: [Sequences and series](https://openstax.org/books/calculus-volume-2/pages/5-introduction).
+- On these pages: [[improper-integrals]] and [[power-series]].

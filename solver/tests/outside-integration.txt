@@ -1,0 +1,56 @@
+# 48 problems of an integration course, 12 for each of the four topic pages planned for this group: methods, definite integrals,
+# several variables, improper integrals. Written on 2026-12-20 and committed before the solver was run on any of them and before
+# the pages were written. The references were worked out by hand and checked with mpmath alone (tests/run_integration.py --references).
+# "dev" may be used while improving the solver, "final" is held back. Written by the solver's author: independent of the code, not of the person.
+# -- methods
+dev   int((x^2+1)*cos(2*x), x) => x^2*sin(2*x)/2+x*cos(2*x)/2+sin(2*x)/4
+final int(x^3*atan(x), x) => (x^4-1)*atan(x)/4-x^3/12+x/4
+dev   int(x*sqrt(2*x+3), x) => (2*x+3)^(5/2)/10-(2*x+3)^(3/2)/2
+final int(x^2/sqrt(3*x+1), x) => 2*(3*x+1)^(5/2)/135-4*(3*x+1)^(3/2)/81+2*sqrt(3*x+1)/27
+dev   int((2*x^2+3*x+5)/((x-1)*(x^2+4)), x) => 2*log(abs(x-1))+3*atan(x/2)/2
+final int((x^3+2)/(x^2-x-2), x) => x^2/2+x+10*log(abs(x-2))/3-log(abs(x+1))/3
+dev   int(1/(x^2*sqrt(9-x^2)), x) => -sqrt(9-x^2)/(9*x)
+final int(1/(x^2+4)^(3/2), x) => x/(4*sqrt(x^2+4))
+dev   int(1/(sqrt(x)+x^(1/3)), x) => 2*sqrt(x)-3*x^(1/3)+6*x^(1/6)-6*log(1+x^(1/6))
+final int(sin(ln(x)), x) => x*(sin(log(x))-cos(log(x)))/2
+dev   int(sec(x)^4*tan(x)^2, x) => tan(x)^3/3+tan(x)^5/5
+final int(1/(3+2*cos(x)), x) => 2*atan(tan(x/2)/sqrt(5))/sqrt(5)
+# -- definite integrals
+dev   int(sin(x)^2/(sin(x)+cos(x)), x, 0, pi/2) => log(1+sqrt(2))/sqrt(2)
+final int(sqrt(sin(x))/(sqrt(sin(x))+sqrt(cos(x))), x, 0, pi/2) => pi/4
+dev   int(abs(x^2-3*x+2), x, 0, 3) => 11/6
+final int(abs(sin(x)-cos(x)), x, 0, pi) => 2*sqrt(2)
+dev   int(sin(x)^7, x, 0, pi/2) => 16/35
+final int(sin(x)^4*cos(x)^6, x, 0, pi/2) => 3*pi/512
+dev   int(x^4*(1-x)^4/(1+x^2), x, 0, 1) => 22/7-pi
+final int(x^3*sqrt(4-x^2), x, 0, 2) => 64/15
+dev   int(1/(a+cos(x)), x, 0, 2*pi) for a>1 => 2*pi/sqrt(a^2-1)
+final int(cos(n*x)^2, x, 0, pi) for n integer, n>0 => pi/2
+dev   int(x^2*exp(-2*x), x, 0, 1) => 1/4-5*exp(-2)/4
+final int(x^2*ln(1+x), x, 0, 1) => 2*log(2)/3-5/18
+# -- several variables
+dev   int(int(x*y^2, y, x^2, x), x, 0, 1) => 1/40
+final int(int(exp(x^2), x, y, 1), y, 0, 1) => (E-1)/2
+dev   int(int(sin(x)/x, x, y, pi), y, 0, pi) => 2
+final int(int(1/(1+x^2+y^2)^2, x, -oo, oo), y, -oo, oo) => pi
+dev   int(x^2, x^2+y^2<a^2) for a>0 => pi*a^4/4
+final int(x*y, x>0, y>0, x^2+y^2<4) => 2
+dev   int(1, x^2+y^2<1, 0<z, z<1-x^2-y^2) => pi/2
+final int(z, x^2+y^2+z^2<a^2, z>0) for a>0 => pi*a^4/4
+dev   int(x+y+z, x>0, y>0, z>0, x+y+z<1) => 1/8
+final int(sqrt(x^2+y^2), x^2+y^2<z^2, 0<z, z<1) => pi/6
+dev   int(exp(-(x^2+y^2)), x>0, y>0) => pi/4
+final int(1/sqrt(x^2+y^2), 1<x^2+y^2, x^2+y^2<9) => 4*pi
+# -- improper integrals
+dev   int(1/x^p, x, 1, oo) for p>1 => 1/(p-1)
+final int(1/(x*ln(x)^2), x, 2, oo) => 1/log(2)
+dev   int(1/(x*ln(x)), x, 2, oo) => diverges
+final int(1/(sqrt(x)*(1+x)), x, 0, oo) => pi
+dev   int(1/x^2, x, -1, 1) => diverges
+final int(1/(x-1)^(2/3), x, 1, 9) => 6
+dev   int(x*exp(-x^2), x, -oo, oo) => 0
+final int(x/(1+x^2), x, 0, oo) => diverges
+dev   int(sin(x)^2/x^2, x, -oo, oo) => pi
+final int((1-cos(x))/x^2, x, 0, oo) => pi/2
+dev   int(x^n*exp(-a*x), x, 0, oo) for a>0, n integer, n>0 => factorial(n)/a^(n+1)
+final int(ln(x)/(1+x)^2, x, 0, 1) => -log(2)

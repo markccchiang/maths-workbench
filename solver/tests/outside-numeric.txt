@@ -1,0 +1,32 @@
+# Differential equations without a simple formula: the functions' values at the end of the range, the point where the solution
+# reaches infinity, or none (it cannot be calculated). Written before the solver ran on them; references by a separate program.
+final dsolve(y''=-sin(y), y(x), y(0)=2, y'(0)=0) for 0<x<10 => 0.7131481806
+final dsolve(y''=-y'/5-sin(y), y(x), y(0)=3, y'(0)=0) for 0<x<20 => -0.3280880038
+final dsolve(y''=(1-y^2)*y'-y, y(t), y(0)=2, y'(0)=0) for 0<t<20 => 2.008149762
+final dsolve(y''=100*(1-y^2)*y'-y, y(t), y(0)=2, y'(0)=0) for 0<t<50 => 1.596824041
+final dsolve(y'=-1000*(y^3-cos(x)), y(x), y(0)=2) for 0<x<1 => 0.8146893339
+final dsolve([x'=-x/25+10000*y*z, y'=x/25-10000*y*z-30000000*y^2, z'=30000000*y^2], [x(t), y(t), z(t)], x(0)=1, y(0)=0, z(0)=0) for 0<t<10 => 0.8413699238, 1.623390938e-05, 0.1586138422
+final dsolve([x'=a*x-b*x*y, y'=x*y-c*y], [x(t), y(t)], x(0)=10, y(0)=5) for a=3/2, b=1, c=3, 0<t<10 => 0.2872129642, 0.4497774635
+final dsolve([s'=-s*i/2, i'=s*i/2-i/10], [s(t), i(t)], s(0)=99/100, i(0)=1/100) for 0<t<60 => 0.007274981314, 0.01007227897
+final dsolve([x'=10*(y-x), y'=x*(28-z)-y, z'=x*y-8*z/3], [x(t), y(t), z(t)], x(0)=1, y(0)=2, z(0)=3) for 0<t<10 => 2.97223858, 4.776532996, 19.20569206
+final dsolve(y'=exp(-y^2)+x, y(x), y(0)=0) for 0<x<3 => 5.247394457
+final dsolve(y''=2*y^3+x*y, y(x), y(0)=1/2, y'(0)=0) for 0<x<2 => 6.949416829
+final dsolve(y'''=-y*y''/2, y(x), y(0)=0, y'(0)=0, y''(0)=1/3) for 0<x<8 => 6.297493358
+final dsolve(y''+2*y'/x+y^3=0, y(x), y(0)=1, y'(0)=0) for 0<x<6 => 0.04373798389
+final dsolve(x*y''+y'+x*y^3=0, y(x), y(0)=1, y'(0)=0) for 0<x<5 => -0.2467869456
+final dsolve(y''+y'/x+sin(y)=0, y(x), y(0)=1, y'(0)=0) for 0<x<10 => -0.2378566269
+final dsolve(y'=cos(x*y), y(x), y(0)=1) for 0<x<6 => 0.2697883747
+final dsolve([x''=-x/(x^2+y^2)^(3/2), y''=-y/(x^2+y^2)^(3/2)], [x(t), y(t)], x(0)=1, x'(0)=0, y(0)=0, y'(0)=6/5) for 0<t<20 => -2.098226873, 1.087314088
+final dsolve(y''=-3*y'/10+y-y^3+cos(6*x/5)/2, y(x), y(0)=0, y'(0)=0) for 0<x<30 => -1.042544152
+final dsolve(y'=abs(sin(x))-y^2, y(x), y(0)=0) for 0<x<10 => 0.6193125248
+final dsolve([x'=x+2*y+z, y'=x-y+3*z, z'=2*x+y], [x(t), y(t), z(t)], x(0)=1, y(0)=0, z(0)=0) for 0<t<2 => 399.5450607, 314.648499, 327.9523968
+final dsolve(y'=sqrt(x+y^2), y(x), y(0)=0) for 0<x<3 => 7.959122603
+final dsolve(y'=1/(x+y^3), y(x), y(0)=1) for 0<x<5 => 1.962170455
+final dsolve(y'=ln(x+y), y(x), y(0)=2) for 0<x<5 => 12.0000084
+final dsolve([x'=1+x^2*y-4*x, y'=3*x-x^2*y], [x(t), y(t)], x(0)=3/2, y(0)=3) for 0<t<20 => 0.4986370713, 4.596780349
+final dsolve(y''=x-exp(y), y(x), y(0)=0, y'(0)=0) for 0<x<8 => 1.316336895
+final dsolve(y'=besselj(0, x*y), y(x), y(0)=1) for 0<x<4 => 0.892899269
+final dsolve(y'=x+y^3, y(x), y(0)=1) => infinity 0.47465916
+final dsolve(y''=6*y^2+x, y(x), y(0)=1, y'(0)=0) => infinity 1.2067368
+final dsolve(y'=sin(y)/x+1, y(x), y(0)=0) => none
+final dsolve(y''=-sin(y), y(x), y(0)=0) => none

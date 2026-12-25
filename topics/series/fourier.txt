@@ -1,0 +1,117 @@
+id: fourier-series
+title: Fourier series
+group: Limits and series
+order: 4
+short: A periodic function as a sum of waves: the coefficients, symmetry, jumps, and Parseval's equation.
+words: Fourier, harmonic, overtone, periodic, sine series, cosine series, orthogonality, Parseval, Gibbs, square wave, sawtooth, triangle wave, spectrum, signal
+keys: fourierseries(|, x, -pi, pi); fourierseries(|, x, 0, 1); fourierseries(|, x, -L, L)
+
+## Summary
+
+A function with period $T$ can be written as a sum of waves that fit into the period:
+
+$f(x) \sim m + \sum_{n=1}^{\infty} \left(a_n \cos(n \omega x) + b_n \sin(n \omega x)\right)$, with $\omega = \frac{2\pi}{T}$.
+
+Here $m$ is the mean of $f$ over one period. Many books write $\frac{a_0}{2}$ for it. The coefficients are $a_n = \frac{2}{T} \int f(x) \cos(n \omega x)\,dx$ and $b_n = \frac{2}{T} \int f(x) \sin(n \omega x)\,dx$, over any one period.
+
+To expand a function given on an interval $(a, b)$, repeat it with the period $T = b - a$.
+
+You should know [[definite-integrals]], above all integration by parts and symmetry.
+
+## Why the coefficients are right
+
+value: int(sin(m*x)*sin(n*x), x, -pi, pi) = 0 for m integer, n integer, m>n, n>0, m>0
+  name: Two different sines
+  words: orthogonal
+value: int(cos(m*x)*cos(n*x), x, -pi, pi) = 0 for m integer, n integer, m>n, n>0, m>0
+  name: Two different cosines
+  words: orthogonal
+value: int(sin(m*x)*cos(n*x), x, -pi, pi) = 0 for m integer, n integer, n>0, m>0
+  name: A sine and a cosine
+  words: orthogonal
+value: int(sin(n*x)^2, x, -pi, pi) = pi for n integer, n>0
+  name: A sine with itself
+
+The waves are **orthogonal**: the integral of the product of two different ones is 0. So if you multiply the series by one wave and integrate, only its own term is left.
+
+## Useful facts
+
+- **Even** functions have only cosines, **odd** functions only sines. Look for this first: it saves half the work.
+- **At a jump** the sum is the mean of the two sides. Where $f$ is continuous the sum is $f$ itself. (This holds for functions made of finitely many smooth pieces.)
+- **Smoothness.** With a jump the coefficients fall like $\frac{1}{n}$, with a corner like $\frac{1}{n^2}$. The smoother the function, the faster they fall.
+- **Parseval.** The mean of $f^2$ is $m^2 + \frac{1}{2} \sum_{n=1}^{\infty} \left(a_n^2 + b_n^2\right)$: the energy of a signal is the sum of the energies of its waves.
+
+**Sums as a gift.** Put a suitable $x$ into a Fourier series, or use Parseval, and you get the value of a number series:
+
+value: sum(1/(2*k-1)^2, k, 1, oo) = pi^2/8
+  name: Odd squares
+  note: From the series of $|x|$ at $x = 0$.
+value: sum((-1)^(k+1)/k^2, k, 1, oo) = pi^2/12
+  name: Squares with signs
+  note: From the series of $x^2$ at $x = 0$.
+value: sum(1/k^4, k, 1, oo) = pi^4/90
+  name: Fourth powers
+  note: From the series of $x^2$ with Parseval.
+
+## How it works
+
+**Near a jump** the partial sums overshoot by about 9% of the height of the jump. With more terms the overshoot moves closer to the jump, but it does not get smaller. This is the **Gibbs phenomenon**.
+
+picture: plot([sign(x), 4/pi*sin(x), 4/pi*(sin(x)+sin(3*x)/3), 4/pi*(sin(x)+sin(3*x)/3+sin(5*x)/5+sin(7*x)/7+sin(9*x)/9)], x, -3.1, 3.1)
+  note: A square wave and its partial sums with 1, 2 and 5 waves.
+
+## Worked examples
+
+example: fourierseries(sign(x), x, -pi, pi)
+  title: Square wave
+example: fourierseries(x, x, -pi, pi)
+  title: Sawtooth
+example: fourierseries(abs(x), x, -L, L)
+  title: Triangle wave, with any period
+example: fourierseries(abs(sin(x)), x, -pi, pi)
+  title: A rectified sine
+  note: The output of a rectifier. The mean $\frac{2}{\pi}$ is its direct voltage.
+example: fourierseries(x^2, x, 0, 2)
+  title: Neither even nor odd
+
+## Common mistakes
+
+- **Taking the wrong period.** $x^2$ on $(-\pi, \pi)$ and $x^2$ on $(0, 2\pi)$ are different periodic functions, with different series.
+- **The factor of the mean.** The mean is $\frac{1}{T} \int f$, without the 2 of the other coefficients.
+- **Dividing by zero for one $n$.** For $\sin x \cdot \cos(nx)$ the general result has $n^2 - 1$ below. Work out $n = 1$ by itself.
+- **Expecting the value at a jump.** The sum there is the mean of the two sides, whatever value $f$ has at that point.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Use $n$ as a whole number, and write $(-1)^n$ as (-1)^n. For example 2*(-1)^n/n^2.
+
+exercise: fourierseries({a}*x, x, -pi, pi)
+  title: A sawtooth
+  ask: What is $b_n$?
+  with: a = 2..9
+  pick: b
+  hint: Integrate by parts, and use $\cos(n\pi) = (-1)^n$.
+exercise: fourierseries({a}*abs(x), x, -pi, pi)
+  title: A triangle wave
+  ask: What is $a_n$?
+  with: a = 2..9
+  pick: a
+  hint: The function is even: take twice the integral from 0 to $\pi$.
+exercise: fourierseries(x^2, x, -{a}, {a})
+  title: The mean of a parabola
+  ask: What is the mean, the first term of the series?
+  with: a = 1..7
+  pick: mean
+  hint: The mean is the integral over one period, divided by the period $2a$.
+exercise: fourierseries({a}*x+{b}, x, 0, {c})
+  title: A ramp with any period
+  ask: What is $b_n$?
+  with: a = 1..6; b = 1..5; c = 1..4
+  pick: b
+  hint: The constant changes only the mean. At both ends $\cos(n\omega x) = 1$.
+
+## Further reading
+
+- OpenStax, University Physics Volume 1: [Superposition of waves](https://openstax.org/books/university-physics-volume-1/pages/16-5-interference-of-waves), for the physics.
+- NIST Digital Library of Mathematical Functions: [Fourier series](https://dlmf.nist.gov/1.8).
+- On these pages: [[convergence-tests]].

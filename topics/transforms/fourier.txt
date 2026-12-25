@@ -1,0 +1,112 @@
+id: fourier-transform
+title: The Fourier transform
+group: Transforms
+order: 3
+short: A function on the whole line as a mixture of waves: definitions in use, symmetry, the Gaussian, shifts, scaling, derivatives and convolution.
+words: Fourier transform, Fourier integral, frequency, spectrum, wave number, Gaussian, sinc, rectangle, Lorentzian, Plancherel, Parseval, uncertainty, convolution, signal, optics, quantum mechanics
+keys: fourier(|, x, k); fourier(exp(-|*x^2), x, k); fourier(heaviside(|-abs(x)), x, k)
+
+## Summary
+
+The **Fourier transform** describes a function on the whole line by the waves $e^{-ikx}$ it is made of. Here it is
+
+$F(k) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(x)\,e^{ikx}\,dx$, and back: $f(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} F(k)\,e^{-ikx}\,dk$.
+
+**Definitions differ.** Other books put $e^{-ikx}$ in the first integral, or the whole factor $\frac{1}{2\pi}$ on one side, or $2\pi$ in the exponent. The results differ by a constant factor and by $k \to -k$, or by $k \to 2\pi k$. Always check which one a table uses.
+
+- The integral exists when $\int |f|\,dx$ is finite. Then $F$ is continuous and tends to 0 for large $|k|$.
+- A transform holds for every real $k$. It often has $|k|$ in it, where the function has a corner or decays slowly.
+
+You should know [[improper-integrals]] and [[fourier-series]], the same idea for periodic functions.
+
+## Symmetry
+
+- If $f$ is **even**, only $\cos kx$ counts: $F(k) = \sqrt{\frac{2}{\pi}} \int_0^{\infty} f(x) \cos kx\,dx$, and $F$ is even and real (for real $f$).
+- If $f$ is **odd**, only $\sin kx$ counts: $F(k) = i \sqrt{\frac{2}{\pi}} \int_0^{\infty} f(x) \sin kx\,dx$, and $F$ is odd.
+
+So the transforms on [[fourier-sine-cosine-and-mellin]] are the halves of this one.
+
+## Pairs
+
+value: fourier(exp(-a*x^2), x, k) = exp(-k^2/(4*a))/sqrt(2*a) for a>0
+  name: The Gaussian
+  words: normal distribution, bell curve
+  note: A Gaussian goes to a Gaussian. With $a = \frac{1}{2}$ the function is its own transform.
+value: fourier(exp(-a*abs(x)), x, k) = sqrt(2/pi)*a/(a^2+k^2) for a>0
+  name: A two-sided exponential
+  note: The result is a Lorentzian, the shape of a spectral line.
+value: fourier(1/(x^2+a^2), x, k) = sqrt(pi/2)*exp(-a*abs(k))/a for a>0
+  name: A Lorentzian
+  note: The pair above, read the other way round.
+value: fourier(heaviside(a-abs(x)), x, k) = sqrt(2/pi)*sin(a*k)/k for a>0
+  name: A rectangle
+  words: box, sinc, slit, pulse
+value: fourier(1/cosh(x), x, k) = sqrt(pi/2)/cosh(pi*k/2)
+  name: The hyperbolic secant
+  note: Another function that keeps its shape.
+
+## Rules
+
+- **Shift.** $f(x - b)$ has the transform $e^{ikb} F(k)$. A shift changes only the phase.
+- **Wave factor.** $e^{icx} f(x)$ has the transform $F(k + c)$.
+- **Scale.** $f(ax)$ has the transform $\frac{1}{|a|} F\!\left(\frac{k}{a}\right)$. A narrow function has a wide transform: this is the **uncertainty principle**.
+- **Derivative.** $f'(x)$ has the transform $-ik\,F(k)$, if $f$ tends to 0 at both ends. Differential equations with constant coefficients become algebra.
+- **Multiplying by x.** $x f(x)$ has the transform $-i F'(k)$.
+- **Convolution.** $\int f(u)\,g(x - u)\,du$ has the transform $\sqrt{2\pi}\,F(k)\,G(k)$.
+- **Plancherel.** $\int |f(x)|^2\,dx = \int |F(k)|^2\,dk$: the transform keeps the energy.
+
+Two of them, tested for the Gaussian:
+
+value: fourier(exp(-a*(x-b)^2), x, k) = exp(i*b*k - k^2/(4*a))/sqrt(2*a) for a>0, b>0
+  name: A shifted Gaussian
+value: fourier(x*exp(-a*x^2), x, k) = i*k*exp(-k^2/(4*a))/(2*a*sqrt(2*a)) for a>0
+  name: x times a Gaussian
+
+## Worked examples
+
+example: fourier(exp(-3*x^2), x, k)
+  title: A Gaussian
+example: fourier(exp(-2*abs(x)), x, k)
+  title: A corner at 0
+example: fourier(heaviside(3-abs(x)), x, k)
+  title: A rectangle of width 6
+example: fourier(x*exp(-x^2/2), x, k)
+  title: An odd function
+example: fourier(exp(-(x-2)^2), x, k)
+  title: A shifted Gaussian
+example: fourier(1/(x^2+4*x+5), x, k)
+  title: A shifted Lorentzian
+  note: $x^2 + 4x + 5 = (x + 2)^2 + 1$: a shift by $-2$.
+
+## Common mistakes
+
+- **Mixing definitions.** A pair from a table with $e^{-ikx}$ and no factor in front does not fit this definition without changing it.
+- **Writing $k$ for $|k|$.** The transform of $\frac{1}{x^2 + 1}$ is $\sqrt{\frac{\pi}{2}}\,e^{-|k|}$. With $e^{-k}$ it would grow for $k < 0$.
+- **Expecting a transform of $\sin x$ or of 1.** These do not decay, and their integrals do not exist in the usual sense. They need generalized functions, such as the delta function.
+- **Forgetting the $i$ for odd functions.** The transform of a real odd function is imaginary.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Write the answer in $k$, for example sqrt(2/pi)*3/(9+k^2); write $|k|$ as abs(k).
+
+exercise: fourier(exp(-{a}*abs(x)), x, k)
+  title: A two-sided exponential
+  with: a = 1..6
+  hint: The function is even: take twice the cosine integral from 0.
+exercise: fourier(exp(-{a}*x^2), x, k)
+  title: A Gaussian
+  with: a = 1..5
+  hint: Complete the square in the exponent.
+exercise: fourier(heaviside({a}-abs(x)), x, k)
+  title: A rectangle
+  with: a = 1..5
+  hint: Integrate $\cos kx$ from $-a$ to $a$.
+exercise: fourier(1/(x^2+{a}^2), x, k)
+  title: A Lorentzian
+  with: a = 1..5
+  hint: Read the pair of the two-sided exponential backwards, or use residues.
+
+## Further reading
+
+- NIST Digital Library of Mathematical Functions: [Integral transforms](https://dlmf.nist.gov/1.14).
+- On these pages: [[fourier-series]], [[fourier-sine-cosine-and-mellin]].

@@ -1,0 +1,104 @@
+id: numerical-solutions
+title: Numerical solutions
+group: Differential equations
+order: 4
+short: When there is no formula: Euler's method, Runge–Kutta, the size of the error, and stiff equations.
+words: Euler method, Runge Kutta, RK4, step size, order of a method, truncation error, stiff equation, stability, implicit method, backward Euler, initial value problem, simulation, adaptive
+keys: euler(y' = |, y(x), y(0)=1, 1/10, 10); rk4(y' = |, y(x), y(0)=1, 1/10, 10); dsolve(y' = |, y(x), y(0)=1) for 0<x<5; field(y' = |)
+
+## Summary
+
+Most differential equations have no solution made of known functions. But from a starting value $y(x_0) = y_0$ the solution can be **calculated**, step by step: the equation $y' = f(x, y)$ gives the slope at the place reached, and a step of length $h$ leads to the next place.
+
+Each step makes a small error. Shorter steps make it smaller, at the price of more work. A method has **order** $p$ if the error at a fixed place is about proportional to $h^p$.
+
+You should know [[first-order-equations]].
+
+## The methods
+
+**Euler's method**, order 1. Follow the tangent: $y_{n+1} = y_n + h\,f(x_n, y_n)$.
+
+**The classical Runge–Kutta method**, order 4. Take four slopes in each step and use their weighted mean:
+
+- $k_1 = f(x_n, y_n)$, at the start
+- $k_2 = f\left(x_n + \frac{h}{2}, y_n + \frac{h}{2} k_1\right)$, in the middle
+- $k_3 = f\left(x_n + \frac{h}{2}, y_n + \frac{h}{2} k_2\right)$, in the middle again
+- $k_4 = f(x_n + h, y_n + h k_3)$, at the end
+- $y_{n+1} = y_n + \frac{h}{6} (k_1 + 2k_2 + 2k_3 + k_4)$
+
+If $f$ does not depend on $y$, this is Simpson's rule for the integral of $f$.
+
+**Systems and higher orders.** Both methods work unchanged with vectors. Write an equation of second order as a system first: $y' = v$, $v' = f(x, y, v)$.
+
+## The error
+
+With half the step length, the error of Euler's method becomes about half, that of Runge–Kutta about $\frac{1}{16}$. This is also the practical test: **calculate twice, with $h$ and $\frac{h}{2}$, and compare.** The digits that agree can usually be trusted.
+
+value: limit((1 + a/n)^n, n, oo) = exp(a) for a>0
+  name: Euler's method reaches the solution
+  note: For $y' = ay$, $y(0) = 1$, the method with $n$ steps of length $\frac{1}{n}$ gives $\left(1 + \frac{a}{n}\right)^n$ at $x = 1$. The solution there is $e^a$.
+
+Very short steps do not help without end. Each step also rounds, and from some point on the rounding errors win. Good programs choose the step length themselves, from an estimate of the error.
+
+## Stiff equations
+
+value: dsolve(y' = -k*y, y(x), y(0)=1) = exp(-k*x) for k>0
+  name: The test equation
+  note: Euler's method multiplies by $1 - hk$ in each step. For $h > \frac{2}{k}$ that is below $-1$: the numbers swing and grow, while the solution dies away.
+
+An equation is **stiff** if it has a part that dies away very fast. That part is soon gone, but it still forces short steps. The way out is an **implicit** method, which uses the slope at the end of the step. The simplest is $y_{n+1} = y_n + h\,f(x_{n+1}, y_{n+1})$. For the test equation it divides by $1 + hk$, which is harmless for every $h > 0$.
+
+## Worked examples
+
+example: euler(y' = x - y, y(x), y(0)=1, 1/5, 5)
+  title: Euler's method
+example: rk4(y' = x - y, y(x), y(0)=1, 1/5, 5)
+  title: The same with Runge–Kutta
+  note: The same equation and steps, with an error several thousand times smaller.
+example: euler(y' = -15*y, y(x), y(0)=1, 1/5, 8)
+  title: Steps that are too long
+  note: Here $hk = 3$, so each step multiplies by $-2$.
+example: rk4(y'' = -sin(y), y(x), y(0)=2, y'(0)=0, 1/4, 12)
+  title: A pendulum with large swings
+
+For a solution with many correct digits use `dsolve(y'' = -sin(y), y(x), y(0)=2, y'(0)=0) for 0<x<20`. The solver then calculates with two other methods and shows only the part where they agree.
+
+picture: field(y' = sin(x*y), y(0)=1, y(0)=2, y(0)=3, [x,0,6], [y,0,4])
+  note: Three solutions of $y' = \sin(xy)$, for which no formula is known.
+
+## Common mistakes
+
+- **Using the new $y$ too early.** In a system, all slopes of a step come from the old values.
+- **Believing one calculation.** Without a second one, with other steps, you know nothing about the error.
+- **Stepping over infinity.** The solution of $y' = y^2$, $y(0) = 1$ ends at $x = 1$. A method with fixed steps walks past it without a warning.
+- **Following a chaotic solution too far.** In some systems every small error grows exponentially. Then no method gives the solution for long times.
+
+## Exercises
+
+The numbers are random, and the solver has calculated and checked each problem. Type the result with at least 4 digits, for example 1.375.
+
+exercise: euler(y' = {a}*x + y, y(x), y(0)={b}, 1/2, 2)
+  title: Two steps of Euler
+  ask: What does Euler's method give after these steps?
+  with: a = 1..6; b = 1..5
+  hint: Work out the slope at the start of each step.
+exercise: euler(y' = -{a}*y, y(x), y(0)={b}, 1/10, 4)
+  title: Decay with Euler
+  ask: What does Euler's method give after these steps?
+  with: a = 1..6; b = 1..4
+  hint: Each step multiplies by the same number.
+exercise: rk4(y' = {a}*y, y(x), y(0)={b}, 1/2, 1)
+  title: One step of Runge–Kutta
+  ask: What does the Runge–Kutta method give after this step?
+  with: a = 1..3; b = 1..4
+  hint: With $z = ha$ the step multiplies by $1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}$.
+exercise: euler([x' = y, y' = -{a}*x], [x(t), y(t)], x(0)={b}, y(0)=0, 1/2, 2)
+  title: A system
+  ask: What does Euler's method give for both functions after these steps? Type [x, y].
+  with: a = 1..5; b = 1..4
+  hint: Take both slopes from the old values.
+
+## Further reading
+
+- OpenStax, Calculus Volume 2: [Direction fields and numerical methods](https://openstax.org/books/calculus-volume-2/pages/4-2-direction-fields-and-numerical-methods).
+- NIST Digital Library of Mathematical Functions: [Ordinary differential equations, numerical methods](https://dlmf.nist.gov/3.7).

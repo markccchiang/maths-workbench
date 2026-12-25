@@ -1,0 +1,62 @@
+# 48 problems of a course on ordinary differential equations, 12 for each of the four topic pages planned for this group: equations of first order,
+# linear equations, systems, numerical solutions. Written on 2026-12-20 and committed before the pages and before the solver ran on any of them.
+# None is in outside-ode.txt, outside-systems.txt, outside-numeric.txt or the user's guide.
+# A line is:  HALF PROBLEM => REFERENCE.  For a system one expression for each function, separated by "; ".
+# With C1, C2 the reference is a general solution, and any general solution agrees with it.
+# In the last group the references are the values at the end of the interval; "infinity X" means that the solution has no value from X on.
+# The formulas were worked out by hand; tests/run_diffeq.py --references puts them into the equations and conditions with mpmath alone.
+# The numbers come from that program, not from the solver: Runge-Kutta with two step sizes. mpmath's Taylor series gave the
+# same digits, except for the two stiff ones (200 and 500 in the equation), which were not calculated that way.
+# "dev" may be used while improving the solver, "final" is held back. Written by the solver's author: independent of the code, not of the person.
+# -- equations of first order
+dev   dsolve(y' = 2*x*y^2, y(x), y(0)=1) => 1/(1-x^2)
+final dsolve(y' = (x+1)/y, y(x), y(0)=2) => sqrt(x^2+2*x+4)
+dev   dsolve(y' + 3*y = 6*x, y(x), y(0)=1) => 2*x-2/3+5*exp(-3*x)/3
+final dsolve(y' - 2*y = exp(3*x), y(x), y(0)=0) => exp(3*x)-exp(2*x)
+dev   dsolve(x*y' + 2*y = x^3, y(x), y(1)=1) => x^3/5+4/(5*x^2)
+final dsolve(x*y' - y = x^2*cos(x), y(x), y(pi)=0) => x*sin(x)
+dev   dsolve(y' + y = y^2*exp(x), y(x), y(0)=1/2) => exp(-x)/(2-x)
+final dsolve(y' - y = -y^3, y(x), y(0)=1/2) => 1/sqrt(1+3*exp(-2*x))
+dev   dsolve((2*x + y) + (x + 2*y)*y' = 0, y(x), y(0)=1) => (sqrt(4-3*x^2)-x)/2
+final dsolve((3*x^2 + y^2) + 2*x*y*y' = 0, y(x), y(1)=2) => sqrt((5-x^3)/x)
+dev   dsolve(y' = y/x + x/y, y(x), y(1)=2) => x*sqrt(4+2*ln(x))
+final dsolve(y' = y/x + exp(-y/x), y(x), y(1)=0) => x*ln(1+ln(x))
+# -- linear equations
+dev   dsolve(y'' - 5*y' + 6*y = 2*exp(x), y(x)) => C1*exp(2*x)+C2*exp(3*x)+exp(x)
+final dsolve(x*y'' - (x+1)*y' + y = 0, y(x)) => C1*(x+1)+C2*exp(x)
+dev   dsolve(y'' + 2*y' + 5*y = 10, y(x), y(0)=0, y'(0)=0) => 2-exp(-x)*(2*cos(2*x)+sin(2*x))
+final dsolve(y'' + 4*y' + 13*y = 0, y(x), y(0)=1, y'(0)=1) => exp(-2*x)*(cos(3*x)+sin(3*x))
+dev   dsolve(y'' + 4*y = cos(2*x), y(x), y(0)=0, y'(0)=0) => x*sin(2*x)/4
+final dsolve(y'' - y = x*exp(x), y(x), y(0)=0, y'(0)=0) => (x^2/4-x/4+1/8)*exp(x)-exp(-x)/8
+dev   dsolve(y'' + y = tan(x), y(x), y(0)=0, y'(0)=0) => sin(x)-cos(x)*ln((1+sin(x))/cos(x))
+final dsolve(y'' - 2*y' + y = exp(x)/(1+x^2), y(x), y(0)=0, y'(0)=0) => exp(x)*(x*atan(x)-ln(1+x^2)/2)
+dev   dsolve(x^2*y'' + x*y' - 4*y = 0, y(x), y(1)=1, y'(1)=0) => (x^2+1/x^2)/2
+final dsolve(x^2*y'' - x*y' + 2*y = 0, y(x), y(1)=1, y'(1)=0) => x*(cos(ln(x))-sin(ln(x)))
+dev   dsolve(y''' - 6*y'' + 11*y' - 6*y = 0, y(x), y(0)=0, y'(0)=0, y''(0)=2) => exp(x)-2*exp(2*x)+exp(3*x)
+final dsolve(y'' + y = x, y(x), y(0)=0, y(pi/2)=0) => x-pi*sin(x)/2
+# -- systems
+dev   dsolve([x' = x + 2*y, y' = 3*x + 2*y], [x(t), y(t)], x(0)=1, y(0)=0) => 2*exp(4*t)/5+3*exp(-t)/5; 3*exp(4*t)/5-3*exp(-t)/5
+final dsolve([x' = 4*x - y, y' = 2*x + y], [x(t), y(t)], x(0)=1, y(0)=3) => 2*exp(2*t)-exp(3*t); 4*exp(2*t)-exp(3*t)
+dev   dsolve([x' = -y, y' = 4*x], [x(t), y(t)], x(0)=1, y(0)=0) => cos(2*t); 2*sin(2*t)
+final dsolve([x' = -x - 2*y, y' = 2*x - y], [x(t), y(t)], x(0)=0, y(0)=1) => -exp(-t)*sin(2*t); exp(-t)*cos(2*t)
+dev   dsolve([x' = 3*x + y, y' = -x + y], [x(t), y(t)], x(0)=1, y(0)=0) => (1+t)*exp(2*t); -t*exp(2*t)
+final dsolve([x' = x - y, y' = 4*x - 3*y], [x(t), y(t)], x(0)=1, y(0)=1) => (1+t)*exp(-t); (1+2*t)*exp(-t)
+dev   dsolve([x' = -x + y, y' = 1 - y], [x(t), y(t)], x(0)=0, y(0)=0) => 1-exp(-t)-t*exp(-t); 1-exp(-t)
+final dsolve([x' = y + t, y' = x], [x(t), y(t)], x(0)=0, y(0)=0) => cosh(t)-1; sinh(t)-t
+dev   dsolve([x' = -x, y' = x - 2*y, z' = 2*y], [x(t), y(t), z(t)], x(0)=1, y(0)=0, z(0)=0) => exp(-t); exp(-t)-exp(-2*t); 1-2*exp(-t)+exp(-2*t)
+final dsolve([x' = y + z, y' = x + z, z' = x + y], [x(t), y(t), z(t)], x(0)=1, y(0)=0, z(0)=0) => (exp(2*t)+2*exp(-t))/3; (exp(2*t)-exp(-t))/3; (exp(2*t)-exp(-t))/3
+dev   dsolve([x'' = -5*x + 2*y, y'' = 2*x - 2*y], [x(t), y(t)], x(0)=5, x'(0)=0, y(0)=0, y'(0)=0) => cos(t)+4*cos(sqrt(6)*t); 2*cos(t)-2*cos(sqrt(6)*t)
+final dsolve(X' = [[0,1],[-2,-3]]*X, X(t), X(0)=[1,0]) => 2*exp(-t)-exp(-2*t); -2*exp(-t)+2*exp(-2*t)
+# -- numerical solutions
+dev   dsolve(y'' = -y'/10-2*sin(y), y(x), y(0)=1, y'(0)=0) for 0<x<15 => -0.0306977584
+final dsolve(y'' = -y-y^3/2, y(x), y(0)=1, y'(0)=0) for 0<x<12 => 0.0837555359
+dev   dsolve(y' = sin(x+y^2), y(x), y(0)=0) for 0<x<4 => 0.18549034
+final dsolve(y' = exp(-x*y), y(x), y(0)=1) for 0<x<4 => 1.66378549
+dev   dsolve(y'' = (1-y^2)*y'/2-y, y(x), y(0)=1, y'(0)=0) for 0<x<15 => -1.68997172
+final dsolve([x' = x-x^3/3-y+1/2, y' = (x+7/10-4*y/5)*2/25], [x(t), y(t)], x(0)=-1, y(0)=1) for 0<t<40 => -1.94528399, 0.95747599
+dev   dsolve([x' = x*(1-y/2), y' = y*(x/4-1/2)], [x(t), y(t)], x(0)=4, y(0)=1) for 0<t<10 => 4.64057157, 1.21076933
+final dsolve([x' = x*(1-x-y/2), y' = y*(3/4-y-x/2)], [x(t), y(t)], x(0)=1/10, y(0)=1/5) for 0<t<15 => 0.825592598, 0.344500296
+dev   dsolve(y' = -200*(y^3-x), y(x), y(0)=1) for 0<x<2 => 1.25970038
+final dsolve([x' = -500*(x-y^2), y' = x-2*y], [x(t), y(t)], x(0)=0, y(0)=1) for 0<t<3 => 2.4727794e-05, 0.0049528242
+dev   dsolve(y' = cos(x)+y^3, y(x), y(0)=1) => infinity 0.374339202
+final dsolve(y'' = y^3+x, y(x), y(0)=1, y'(0)=0) => infinity 1.72637402

@@ -1,0 +1,112 @@
+id: improper-integrals
+title: Improper integrals
+group: Integration
+order: 4
+short: Infinite limits and functions with poles: when an integral has a value, and what it is.
+words: convergence, divergence, comparison test, p-test, infinite limit, singularity, pole, principal value, Gaussian integral, gamma function, Dirichlet integral, absolute convergence
+keys: int(|, x, 0, oo); int(|, x, -oo, oo); int(|, x, 0, 1); limit(|, x, oo)
+
+## Summary
+
+An integral is **improper** when a limit is infinite, or when the function grows without bound somewhere in the interval. It is then defined by a limit: for example, $\int_a^{\infty} f(x)\,dx$ is the limit of $\int_a^{R} f(x)\,dx$ as $R$ grows.
+
+If the limit exists and is finite, the integral **converges**. Otherwise it **diverges**, and has no value. With several such places, each is treated by itself, and every part must converge.
+
+You should know [[definite-integrals]] and limits.
+
+## The measure for comparison
+
+value: int(1/x^p, x, 1, oo) = 1/(p-1) for p>1
+  name: Power at infinity
+  words: p-test
+  note: It diverges for $p \le 1$. The limit case $\frac{1}{x}$ decays just too slowly.
+  try: int(1/x, x, 1, oo)
+value: int(1/x^p, x, 0, 1) = 1/(1-p) for 0<p<1
+  name: Power at zero
+  words: p-test
+  note: It diverges for $p \ge 1$. So $\frac{1}{x}$ fails at both ends.
+  try: int(1/x, x, 0, 1)
+value: int(exp(-a*x), x, 0, oo) = 1/a for a>0
+  name: Exponential decay
+value: int(1/(x*log(x)^p), x, e, oo) = 1/(p-1) for p>1
+  name: With a logarithm
+  note: It diverges for $p \le 1$: $\frac{1}{x \ln x}$ is smaller than $\frac{1}{x}$, and still too large.
+  try: int(1/(x*ln(x)), x, 2, oo)
+
+**Comparison.** If $0 \le f(x) \le g(x)$ and the integral of $g$ converges, that of $f$ does too. If the integral of $f$ diverges, that of $g$ does too. It is enough to look near the difficult place: if $\frac{f(x)}{g(x)}$ tends to a number other than 0 there, both behave alike.
+
+## Values to remember
+
+value: int(exp(-a*x^2), x, -oo, oo) = sqrt(pi/a) for a>0
+  name: Gaussian integral
+  words: normal distribution, bell curve, Poisson
+value: int(x^n*exp(-x), x, 0, oo) = factorial(n) for n integer, n>0
+  name: Factorial
+  words: gamma function, Euler
+value: int(sin(x)/x, x, 0, oo) = pi/2
+  name: Dirichlet integral
+  words: sinc
+  note: It converges only because the waves cancel: $\int_0^{\infty} \left|\frac{\sin x}{x}\right| dx$ diverges.
+value: int(1/(x^2+a^2), x, -oo, oo) = pi/a for a>0
+  name: Bell of Cauchy
+  words: Lorentzian, resonance
+value: int(x^3/(exp(x)-1), x, 0, oo) = pi^4/15
+  name: Planck integral
+  words: black body radiation, Stefan Boltzmann
+value: int(exp(-a*x)*cos(b*x), x, 0, oo) = a/(a^2+b^2) for a>0, b>0
+  name: Damped wave
+  words: Laplace transform
+value: int(log(x), x, 0, 1) = -1
+  name: Logarithm at zero
+
+## How it works
+
+**The Gaussian integral.** Call it $I$, with $a = 1$. Then $I^2$ is the double integral of $e^{-x^2 - y^2}$ over the whole plane. In polar coordinates the factor $r$ appears, and $\int_0^{2\pi} \int_0^{\infty} e^{-r^2}\,r\,dr\,d\theta = \pi$. So $I = \sqrt{\pi}$, although $e^{-x^2}$ has no elementary antiderivative.
+
+**How fast is fast enough?** Both $\frac{1}{x}$ and $\frac{1}{x^2}$ tend to zero. The area under the second is finite, the area under the first is not: from $1$ to $R$ it is $\ln R$, which grows slowly but without end.
+
+picture: plot([1/x, 1/x^2], x, 1, 10)
+  note: From 1 onwards the area under $\frac{1}{x^2}$ is 1. The area under $\frac{1}{x}$ has no bound.
+
+## Worked examples
+
+example: int(1/(x^2+4*x+13), x, -oo, oo)
+  title: Both limits infinite
+example: int(1/sqrt(x), x, 0, 4)
+  title: A pole at the end
+example: int(x*exp(-3*x), x, 0, oo)
+  title: By parts with a limit
+example: int(x/(1+x^2), x, 0, oo)
+  title: One that diverges
+  note: For large $x$ the integrand is about $\frac{1}{x}$. Compare the first line of the table.
+example: int(sin(x)^2/x^2, x, 0, oo)
+  title: A wave that decays
+
+## Common mistakes
+
+- **Missing a pole inside the interval.** `int(1/(x-1)^2, x, 0, 3)` diverges, although the antiderivative gives a finite number. Look for zeros of the denominator first.
+- **Letting two infinities cancel.** $\int_{-\infty}^{\infty} x\,dx$ has no value, although $\int_{-R}^{R} x\,dx = 0$ for every $R$. The two limits must go to infinity independently. The symmetric limit is called the **principal value**, and is something else.
+- **"It tends to zero, so it converges."** That is not enough, as $\frac{1}{x}$ shows. It is not even necessary: $\int_0^{\infty} \sin(x^2)\,dx$ converges.
+- **Comparing the wrong way round.** Being larger than a convergent integral, or smaller than a divergent one, says nothing.
+
+## Exercises
+
+The numbers are random, and the solver has solved and checked each problem. Type your answer as you would for the solver, for example 3*pi/4 or sqrt(pi)/2.
+
+exercise: int(1/(x+{a})^{n}, x, 0, oo)
+  title: A power at infinity
+  with: a = 1..6; n = 2..4
+  hint: The antiderivative is $-\frac{1}{(n-1)(x + a)^{n-1}}$, and it tends to 0.
+exercise: int(x^{n}*exp(-{a}*x), x, 0, oo)
+  title: Factorials
+  with: n = 1..5; a = 1..4
+  hint: With $u = ax$ it becomes the factorial integral. Each factor $x$ and the $dx$ bring a factor $\frac{1}{a}$.
+exercise: int(1/(x^2+{a}^2)^2, x, 0, oo)
+  title: Arctangent or a substitution
+  with: a = 1..6
+  hint: Let $x = a \tan t$. What remains is the integral of $\cos^2 t$ from 0 to $\frac{\pi}{2}$.
+
+## Further reading
+
+- OpenStax, Calculus Volume 2: [Improper integrals](https://openstax.org/books/calculus-volume-2/pages/3-7-improper-integrals).
+- NIST Digital Library of Mathematical Functions: [Calculus of one variable](https://dlmf.nist.gov/1.4) and [Gamma function](https://dlmf.nist.gov/5.2).
