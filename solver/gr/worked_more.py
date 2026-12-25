@@ -175,6 +175,36 @@ def log_quadratic(f, x, lo, hi):
             node('Integrate from $0$ to $%s$ and add $I(0)$: $%s$' % (L(root(B)), L(v)))], v
 
 
+def frullani_general(f, x, lo, hi):
+    """(G(a x) - G(b x))/x on (0, oo), with G having limits at 0 and at oo: (G(0) - G(oo)) ln(b/a)."""
+    if (lo, hi) != (0, oo):
+        return None
+    g = sp.expand(sp.cancel(f * x))
+    ts = sp.Add.make_args(g)
+    if len(ts) != 2 or g.has(sp.exp):              # sums of exponentials: frullani below
+        return None
+    scales = lambda t: {sp.simplify(u.args[0] / x) for u in sp.preorder_traversal(t) if isinstance(u, sp.Function) and u.args and not sp.simplify(u.args[0] / x).has(x)}
+    s1, s2 = scales(ts[0]), scales(ts[1])
+    if len(s1) != 1 or len(s2) != 1:
+        return None
+    a, b = s1.pop(), s2.pop()
+    k = sp.simplify(b / a)
+    if k == 1 or k.is_positive is False or sp.simplify(ts[0].subs(x, k * x) + ts[1]) != 0:
+        return None
+    try:
+        g0, goo = sp.limit(ts[0], x, 0, '+'), sp.limit(ts[0], x, oo)
+    except Exception:                              # no limit, as for cos at oo
+        return None
+    if not (g0.is_finite and goo.is_finite) or g0.has(sp.Limit, sp.AccumBounds) or goo.has(sp.Limit, sp.AccumBounds):
+        return None
+    v = sp.simplify(g0 - goo) * sp.log(k)
+    G = ts[0]
+    return [node('The integrand is $\\frac{G(%s) - G(%s)}{%s}$ with $G(%s) = %s$, which tends to $%s$ at $0$ and to $%s$ at $\\infty$' % (
+                L(x), L(k * x), L(x), L(x), L(G), L(g0), L(goo))),
+            node('Frullani: $\\int_0^{\\infty} \\frac{G(%s) - G(k %s)}{%s}\\,d%s = (G(0) - G(\\infty)) \\ln k$, here with $k = %s$: the integral is $%s$' % (
+                L(x), L(x), L(x), L(x), L(k), L(v)))], v
+
+
 def frullani(f, x, lo, hi):
     """(c_1 e^(-a_1 x) + ...)/x^m, convergent: by parts down to Frullani's integral."""
     if (lo, hi) != (0, oo):

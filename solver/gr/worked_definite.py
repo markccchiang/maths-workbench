@@ -502,7 +502,7 @@ def king(f, x, lo, hi):
     s = None
     for tidy in (lambda e: sp.simplify(sp.trigsimp(e)), lambda e: sp.simplify(sp.together(e.rewrite(sp.sin).rewrite(sp.cos))),
                  lambda e: sp.simplify(sp.powsimp(sp.together(e.subs({sp.tan(x): sp.sin(x) / sp.cos(x), sp.cot(x): sp.cos(x) / sp.sin(x)})), force=True)),
-                 lambda e: by_tan(e, x)):
+                 lambda e: by_tan(e, x), lambda e: sp.simplify(sp.together(sp.logcombine(sp.expand_trig(e), force=True)))):      # ln(1 + tan) + ln(1 + tan(pi/4 - t)) = ln 2
         try:
             t = tidy(f + g)
         except Exception:
@@ -533,6 +533,23 @@ def king(f, x, lo, hi):
             node('So $I = %s$' % L(v))], v
 
 
+def tan_king(f, x, lo, hi):
+    """h(x)/(1 + x^2) on a finite range: x = tan t turns it into the integral of h(tan t) dt, which the symmetry
+    t -> a + b - t may then give."""
+    if lo.has(oo, -oo) or hi.has(oo, -oo):
+        return None
+    den = sp.fraction(sp.together(f))[1]
+    if not den.is_polynomial(x) or sp.degree(den, x) < 2 or sp.rem(den, 1 + x**2, x) != 0:
+        return None
+    h = sp.cancel(f * (1 + x**2))
+    t = sp.Symbol('t', real=True)
+    g, a, b = h.subs(x, sp.tan(t)), sp.atan(lo), sp.atan(hi)
+    r = king(g, t, a, b)
+    if not r:
+        return None
+    return [node('Put $%s = \\tan t$: $\\frac{d%s}{1 + %s^2} = dt$, so the integral is $%s$' % (L(x), L(x), L(x), ig(g, t, a, b)))] + r[0], r[1]
+
+
 def definite_routes(p, closed_first=False):
     """The routes for a definite integral, each a function giving (nodes, value) or None, quick ones first."""
     d = p.data
@@ -543,12 +560,12 @@ def definite_routes(p, closed_first=False):
               lambda: rational_line(f, x, lo, hi, p), lambda: unit_circle(f, x, lo, hi, p),
               lambda: inversion(f, x, lo, hi), lambda: feynman_damped(f, x, lo, hi), lambda: schlomilch(f, x, lo, hi), lambda: mean_value(f, x, lo, hi),
               lambda: x_cot(f, x, lo, hi), lambda: log_power_series(f, x, lo, hi), lambda: halves(f, x, lo, hi, lambda f, x: sinc_power(f, x, 0, oo)),
-              lambda: bessel_series(f, x, lo, hi), lambda: king(f, x, lo, hi)]      # king can be slow: last
+              lambda: bessel_series(f, x, lo, hi), lambda: king(f, x, lo, hi), lambda: tan_king(f, x, lo, hi)]      # king can be slow: last
     from .closed import FOLDS, STEPS, beta_logs, by_pieces, letter_values
     if f.has(*FOLDS, *STEPS):
         routes.insert(0, lambda: by_pieces(f, x, lo, hi, letter_values(p, 24)))
-    from .worked_more import frullani, log_quadratic
-    routes[3:3] = [lambda: log_quadratic(f, x, lo, hi), lambda: frullani(f, x, lo, hi)]                # quick, so before the slow ones
+    from .worked_more import frullani, frullani_general, log_quadratic
+    routes[3:3] = [lambda: log_quadratic(f, x, lo, hi), lambda: frullani(f, x, lo, hi), lambda: frullani_general(f, x, lo, hi)]                # quick, so before the slow ones
     routes += [lambda: halves(f, x, lo, hi, damped), lambda: halves(f, x, lo, hi, beta_sym)]
     (routes.insert if closed_first else lambda _, h: routes.append(h))(0, lambda: beta_logs(f, x, lo, hi))
     return routes

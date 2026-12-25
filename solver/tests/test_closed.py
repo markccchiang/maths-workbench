@@ -68,6 +68,33 @@ def test_waves():
     print(len(T), 'sums of waves by Bernoulli\'s polynomials')
 
 
+def test_routes():
+    """Values the routes of the worked steps reach, proposed by the solver's own engine without a table: Frullani's
+    integral for any G with limits at 0 and oo, symmetry after x = tan t, residues with a case for each side of a pole,
+    and a Mellin transform by series. A G without a limit at oo, as cos, is declined."""
+    from gr.worked_definite import route_values
+    from gr.worked_more import frullani_general
+    from gr.fns import to_sympy
+    for text, want in (('int((arctan(p*x)-arctan(q*x))/x, x, 0, oo) for p>0, q>0', 'pi*log(p/q)/2'),
+                       ('int((tanh(3*x)-tanh(x))/x, x, 0, oo)', 'log(3)'),
+                       ('int(ln(1+x)/(1+x^2), x, 0, 1)', 'pi*log(2)/8'),
+                       ('int(x*sin(x)/(1+cos(x)^2), x, 0, pi)', 'pi**2/4'),
+                       ('int(1/(1 - 2*a*cos(x) + a^2), x, 0, 2*pi) for a>0', None),
+                       ('mellin(1/(exp(2*x)-1), x, s) for s>1', 'gamma(s)*zeta(s)/2**s')):
+        p = read(text)
+        got = list(route_values(p))
+        if want is None:                                 # 2 pi/(1 - a^2) for a < 1, 2 pi/(a^2 - 1) for a > 1
+            a = p.letters[0]
+            assert {(sp.simplify(v * (1 - a**2) / (2 * sp.pi)), tuple(cs)) for v, cs in got[:2]} == {(1, (a < 1,)), (-1, (a > 1,))}, (text, got)
+            continue
+        w = sp.sympify(want, locals={s.name: s for s in p.letters})
+        assert any(sp.simplify(v - w) == 0 and not cs for v, cs in got), (text, got)
+    p = read('int((cos(a*x)-cos(b*x))/x, x, 0, oo) for a>0, b>0')
+    d = p.data
+    assert frullani_general(to_sympy(d['f']), d['x'], d['a'], d['b']) is None
+    print('values of 6 integrals and transforms by the routes of the worked steps')
+
+
 def test_powers():
     """P(k) r^k for a polynomial P, from any start: the value, its range |r| < 1, the steps, wrong ones refused, and
     the ones that diverge declined. Also: a problem keeps its conditions on the way to the engines' processes."""
