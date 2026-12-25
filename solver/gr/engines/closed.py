@@ -44,7 +44,7 @@ def run(p, seconds=25, probe=None):
         return
     try:
         with limit(seconds):
-            value = h(p)[1]
-        yield Answer(value, NAME)
+            r = h(p)
+        yield Answer(r[1], NAME, list(r[2]) if len(r) > 2 else [])      # with the conditions it holds under, if any
     except (NotThisKind, TimeUp, sp.PolynomialError, NotImplementedError, ValueError, TypeError, ZeroDivisionError, AttributeError, KeyError, RecursionError):
         return

@@ -19,6 +19,25 @@ class Problem:
     def latex(self):
         return TYPES[self.type].latex(self)
 
+    def __getstate__(self):                 # sent to each engine's process
+        s = dict(self.__dict__)
+        s['conditions'], s['assumed'] = [held(c) for c in self.conditions], [held(c) for c in self.assumed]
+        return s
+
+    def __setstate__(self, s):
+        s = dict(s)
+        s['conditions'], s['assumed'] = [unheld(c) for c in s['conditions']], [unheld(c) for c in s['assumed']]
+        self.__dict__.update(s)
+
+
+def held(c):
+    """A condition in a form that comes back as it was: unpickled, 0 < x for a positive x would become True."""
+    return ('rel', type(c), c.lhs, c.rhs) if isinstance(c, sp.core.relational.Relational) else ('as is', c)
+
+
+def unheld(t):
+    return t[1](t[2], t[3], evaluate=False) if t[0] == 'rel' else t[1]
+
 
 @dataclass
 class Answer:

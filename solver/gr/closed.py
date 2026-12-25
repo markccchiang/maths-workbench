@@ -239,6 +239,52 @@ def wave_sum(f, k, lo, hi):
                     node('With $u = %s$ the sum is $%s$' % (L((t + sp.pi if other else t) / (2 * sp.pi)), L(v)))], v
 
 
+def poly_geometric(f, k, lo, hi):
+    """P(k) r^k from an integer start to infinity, for a polynomial P: r d/dr applied to the geometric series once for
+    each power of k. Holds for |r| < 1; returns (steps, value, conditions)."""
+    if hi != sp.oo or not sp.sympify(lo).is_Integer or not f.has(k):
+        raise NotThisKind
+    q = sp.cancel(sp.powsimp(sp.expand_power_exp(f.subs(k, k + 1) / f), force=True))      # r P(k+1)/P(k)
+    num, den = sp.fraction(q)
+    if not (num.is_polynomial(k) and den.is_polynomial(k)) or sp.degree(num, k) != sp.degree(den, k):
+        raise NotThisKind
+    r = sp.simplify(sp.Poly(num, k).LC() / sp.Poly(den, k).LC())
+    if r.has(k) or r == 0:
+        raise NotThisKind
+    P = sp.simplify(sp.powsimp(sp.powdenest(f / r**k, force=True), force=True))
+    if P.has(k) and not P.is_polynomial(k):
+        raise NotThisKind
+    deg = sp.degree(P, k) if P.has(k) else 0
+    if deg > 12:
+        raise NotThisKind
+    size = sp.Abs(r)
+    if size.is_number:
+        if not size < 1:
+            raise NotThisKind                       # |r| >= 1: the terms do not go to 0
+        conds = []
+    else:
+        conds = [size < 1]
+    lo = int(lo)
+    w, j = sp.Symbol('w'), sp.Symbol('j')
+    Q = sp.Poly(sp.expand(P.subs(k, j + lo)), j)    # the sum from j = 0 of Q(j) r^j, times r^lo
+    S, Ss, rows = 1 / (1 - w), [1 / (1 - w)], []
+    for m in range(1, Q.degree() + 1):
+        S = sp.factor(w * sp.diff(S, w))
+        Ss.append(S)
+    kk = lambda m: '' if m == 0 else 'j' if m == 1 else 'j^{%d}' % m
+    for m in range(1, min(Q.degree(), 3) + 1):
+        rows.append(node('$\\sum %s w^j = w \\frac{d}{dw} \\sum %s w^j = %s$' % (kk(m), kk(m - 1), L(Ss[m]))))
+    if Q.degree() > 3:
+        rows.append(node('and so on, up to $\\sum j^{%d} w^j = %s$' % (Q.degree(), L(Ss[-1]))))
+    total = sum(c * Ss[m] for (m,), c in Q.terms())
+    v = sp.factor(sp.simplify((w**lo * total).subs(w, r)))
+    steps = [node('Start from the geometric series $\\sum_{j \\ge 0} w^j = \\frac{1}{1 - w}$ for $|w| < 1$. Multiplying by $w \\frac{d}{dw}$ multiplies each term by $j$', rows)]
+    if lo:
+        steps.append(node('With $k = j + %s$ the sum is $w^{%s} \\sum_{j \\ge 0} \\left(%s\\right) w^j$' % (lo, lo, L(Q.as_expr()))))
+    steps.append(node('Here $%s = \\left(%s\\right) w^k$ with $w = %s$: $%s$' % (L(f), L(P), L(r), L(v))))
+    return steps, v, conds
+
+
 def finite_fractions(f, k, lo, n):
     """A rational function with poles at whole numbers, summed to n: a polynomial, and harmonic numbers."""
     if n == sp.oo or not f.is_rational_function(k) or not sp.sympify(lo).is_Integer:
@@ -702,4 +748,6 @@ def sum_value(p):
         return arctan_sum(f, *rest)
     if f.has(sp.cos, sp.sin):
         return wave_sum(f, *rest)
-    return harmonic_sum(f, *rest) if f.has(sp.harmonic) or d['b'] != sp.oo else to_n(f, *rest)
+    if f.has(sp.harmonic) or d['b'] != sp.oo:
+        return harmonic_sum(f, *rest)
+    return to_n(f, *rest) if f.has(sp.log) else poly_geometric(f, *rest)

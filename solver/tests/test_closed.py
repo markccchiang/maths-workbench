@@ -68,6 +68,35 @@ def test_waves():
     print(len(T), 'sums of waves by Bernoulli\'s polynomials')
 
 
+def test_powers():
+    """P(k) r^k for a polynomial P, from any start: the value, its range |r| < 1, the steps, wrong ones refused, and
+    the ones that diverge declined. Also: a problem keeps its conditions on the way to the engines' processes."""
+    import pickle
+    T = ['sum((k+1)*x^k, k, 0, oo) for 0<x<1', 'sum(k*x^k, k, 1, oo) for 0<x<1', 'sum(k^2/2^k, k, 1, oo)', 'sum(k^5/3^k, k, 0, oo)',
+         'sum((-1)^k*(k^2+1)/4^k, k, 0, oo)', 'sum((k+2)*(k+1)*x^k/2, k, 0, oo) for -1<x<1', 'sum(k*x^(2*k), k, 3, oo) for 0<x<1',
+         'sum(7*k^3*exp(-k), k, 2, oo)', 'sum((k-1)*(-x)^k, k, 0, oo) for 0<x<1']
+    for text in T:
+        p = read(text)
+        steps, v, cs = sum_value(p)
+        c = TYPES[p.type].checker(p)
+        c.prepare()
+        assert steps and c.check(Answer(v, 'closed', cs)).level == 'yes', (text, v)
+        for bad in (v * sp.Rational(1001, 1000), v + sp.Rational(1, 10**5)):
+            assert c.check(Answer(bad, 'closed', cs)).level == 'wrong', (text, bad)
+        assert worked(p, Answer(v, 'closed', cs)), text
+    x = sp.Symbol('x', positive=True)
+    assert sum_value(read('sum((k+1)*x^k, k, 0, oo)'))[2] == [x < 1], 'the range, when the problem does not give one'
+    for text in ('sum(k*2^k, k, 0, oo)', 'sum(k, k, 1, oo)', 'sum(k*(-1)^k, k, 0, oo)', 'sum(k^13*x^k, k, 0, oo) for 0<x<1'):
+        try:
+            sum_value(read(text))
+        except NotThisKind:
+            continue
+        raise AssertionError(text)
+    p = read('sum((k+1)*x^k, k, 0, oo) for 0<x<1')
+    assert pickle.loads(pickle.dumps(p)).conditions == p.conditions, 'unpickled, 0 < x for a positive x must not become True'
+    print(len(T), 'sums of a polynomial times a power, from the geometric series')
+
+
 def test_finite():
     n = 12
     T = [('sum(H(k), k, 1, n)', lambda k, H: H), ('sum(k^2*H(k), k, 1, n)', lambda k, H: k * k * H), ('sum((2*k+1)*H(k)+k, k, 0, n)', lambda k, H: (2 * k + 1) * H + k),

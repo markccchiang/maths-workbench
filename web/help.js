@@ -434,7 +434,7 @@ const Help = (() => {
         ['gr/server.py', 'the local web server, the desk that hands out problems, and the processes'],
         ['gr/reader.py', 'turns text into a problem; ' + c('plain.py') + ' and ' + c('latex.py') + ' read the maths'],
         ['gr/types/', 'one file per kind of problem: how it is read, shown and checked'],
-        ['gr/engines/', 'the engines: ' + c('sympy_engine.py') + ', ' + c('maxima_engine.py') + ', ' + c('trial.py') + ' (linear differential equations by a trial solution), ' + c('separate.py') + ' (nonlinear ones by separating variables or a substitution), ' + c('system.py') + ' (systems of differential equations), ' + c('closed.py') + ' (integrals of logarithms by the Beta function, and sums of logarithms), ' + c('roots.py') + ' (every real solution of an equation)'],
+        ['gr/engines/', 'the engines: ' + c('sympy_engine.py') + ', ' + c('maxima_engine.py') + ', ' + c('trial.py') + ' (linear differential equations by a trial solution), ' + c('separate.py') + ' (nonlinear ones by separating variables or a substitution), ' + c('system.py') + ' (systems of differential equations), ' + c('closed.py') + ' (integrals of logarithms by the Beta function, sums of logarithms, and sums of a polynomial times a power, such as (k+1)x^k), ' + c('roots.py') + ' (every real solution of an equation)'],
         ['gr/roots.py, trig.py, rootsystem.py', 'the search for every real solution, trigonometric equations, and whether the solutions of a system are complete'],
         ['gr/inside.py', 'equations such as cos(1/x) = 0, solved for the expression inside first'],
         ['gr/bare.py', 'problems typed without a command, turned into ' + c('solve') + ' or ' + c('dsolve')],

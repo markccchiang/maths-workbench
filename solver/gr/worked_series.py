@@ -504,9 +504,9 @@ def sum_steps(p, a):
         routes += [lambda: zeta_sum(f, k, lo), lambda: beta_sum(f, k, lo), lambda: known_sum(f, k, lo), lambda: derived_geometric(f, k, lo), lambda: exponential(f, k, lo), lambda: telescoping(f, k, lo),
                    lambda: mixed(f, k, lo), lambda: digamma_sum(f, k, lo)]
     from .worked_sums import ROUTES
-    from .closed import arctan_sum, harmonic_sum, to_n
+    from .closed import arctan_sum, harmonic_sum, poly_geometric, to_n
     from .worked_more import SUMS
-    routes += [(lambda h: lambda: h(f, k, lo, hi))(h) for h in ROUTES + SUMS + [arctan_sum, harmonic_sum, to_n]]
+    routes += [(lambda h: lambda: h(f, k, lo, hi))(h) for h in ROUTES + SUMS + [arctan_sum, harmonic_sum, to_n, poly_geometric]]
     for h in routes:
         try:
             r = h()
