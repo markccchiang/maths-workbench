@@ -53,7 +53,7 @@ def test_waves():
          'sum((-1)^k*cos(k*x)/k^2, k, 1, oo) for 0<x<pi', 'sum((-1)^(k+1)*sin(k*x)/k, k, 1, oo) for 0<x<pi', 'sum(3*cos(2*k*x)/k^2, k, 1, oo) for 0<x<pi']
     for text in T:
         p = read(text)
-        steps, v = sum_value(p)
+        steps, v, _ = sum_value(p)
         c = TYPES[p.type].checker(p)
         c.prepare()
         assert steps and c.check(Answer(v, 'closed')).level == 'yes', (text, v)

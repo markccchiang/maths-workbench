@@ -217,7 +217,8 @@ def arctan_sum(f, k, lo, hi):
 
 
 def wave_sum(f, k, lo, hi):
-    """cos(k t)/k^m for even m and sin(k t)/k^m for odd m, also with (-1)^k: Bernoulli's polynomials, for t between 0 and 2 pi."""
+    """cos(k t)/k^m for even m and sin(k t)/k^m for odd m, also with (-1)^k: Bernoulli's polynomials, for t between 0 and 2 pi
+    (between -pi and pi with (-1)^k). Returns (steps, value, conditions)."""
     c, g = sp.factor_terms(f).as_independent(k, as_Add=False)
     waves = [t for t in sp.Mul.make_args(g) if isinstance(t, (sp.cos, sp.sin))]
     if lo != 1 or hi != sp.oo or len(waves) != 1:
@@ -233,10 +234,13 @@ def wave_sum(f, k, lo, hi):
     B = sp.bernoulli(m, u)
     v = sp.expand(c * sign * (2 * sp.pi)**m / (2 * sp.factorial(m)) * B.subs(u, (t + sp.pi if other else t) / (2 * sp.pi)))
     name = 'cos' if m % 2 == 0 else 'sin'
+    u0 = t + sp.pi if other else t                     # 2 pi u, which must lie between 0 and 2 pi
+    edge = sp.Le if m >= 2 else sp.Lt                  # for m >= 2 the series meets the polynomial at the ends too; sin(kt)/k jumps there
+    where = [c for c in (sp.simplify(edge(0, u0)), sp.simplify(edge(u0, 2 * sp.pi))) if c is not sp.true]
     steps = [node('Here $(-1)^k \\%s(%s) = \\%s\\left(k\\left(%s + \\pi\\right)\\right)$' % (name, L(w.args[0]), name, L(t)))] if other else []
     return steps + [node('The Fourier series of Bernoulli\'s polynomial $B_{%d}(u) = %s$ is, for $0 < u < 1$: $\\sum_{k=1}^{\\infty} \\frac{\\%s(2\\pi k u)}{k^{%d}} = %s\\,B_{%d}(u)$' % (
                         m, L(B), name, m, L(sp.Integer(sign) * (2 * sp.pi)**m / (2 * sp.factorial(m))), m)),
-                    node('With $u = %s$ the sum is $%s$' % (L((t + sp.pi if other else t) / (2 * sp.pi)), L(v)))], v
+                    node('With $u = %s$ the sum is $%s$' % (L((t + sp.pi if other else t) / (2 * sp.pi)), L(v)))], v, where
 
 
 def poly_geometric(f, k, lo, hi):

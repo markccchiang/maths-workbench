@@ -18,16 +18,19 @@ with their conditions, examples that open in the solver, and exercises that acce
 
 ## Set it up
 
-You need Python 3.12. [Maxima](https://maxima.sourceforge.io) is optional; more problems are solved with it
-(on a Mac with Homebrew: `brew install maxima`).
+You need Python 3.12 or newer (3.12 and 3.14 are tested). [Maxima](https://maxima.sourceforge.io) is optional; more
+problems are solved with it (on a Mac with Homebrew: `brew install maxima`).
 
     cd solver
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt
 
+If `python3 --version` shows an older Python, use `python3.12` or newer in the second line instead.
+
 ## Use it
 
-On a Mac, double-click `Start solver.command`. Or run this from the project folder:
+On a Mac, double-click `Start solver.command`. If you downloaded the project as a ZIP file, macOS may refuse to open
+it the first time: right-click it, choose Open, and confirm. Or run this from the project folder:
 
     solver/.venv/bin/python solver/start.py
 
@@ -41,7 +44,7 @@ The tests also need Node.js.
     cd solver
     .venv/bin/python tests/quick.py
 
-This takes about fifteen minutes. It solves several hundred problems, compares the result with the last accepted one in
+This takes about thirty minutes. It solves several hundred problems, compares the result with the last accepted one in
 `tests/solved.json`, and checks that damaged answers are turned down.
 
 ## Where things are

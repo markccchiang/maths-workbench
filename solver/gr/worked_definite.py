@@ -407,6 +407,34 @@ def unit_circle(f, x, lo, hi, p):
             node('By the residue theorem the integral is $2\\pi i$ times their sum: $%s$' % L(v))], v
 
 
+def unit_circle_cases(f, x, lo, hi, p):
+    """unit_circle, also when a pole is inside the circle for some values of the letters and outside for others:
+    (value, conditions) for each side."""
+    from types import SimpleNamespace
+    r = unit_circle(f, x, lo, hi, p)
+    if r:
+        yield r[1], []
+        return
+    if not (lo == 0 and hi in (2 * sp.pi, sp.pi)) or not f.has(sp.cos, sp.sin):
+        return
+    z = sp.Symbol('z')
+    g = sp.together(f.subs({sp.cos(x): (z + 1 / z) / 2, sp.sin(x): (z - 1 / z) / (2 * sp.I)}) / (sp.I * z))
+    if g.has(x) or not g.is_rational_function(z):
+        return
+    den = sp.expand(sp.fraction(sp.factor(g))[1])
+    open_ = [q for q in sp.roots(sp.Poly(den, z)) if q.free_symbols and sample(1 - sp.Abs(q), p) is None]
+    if not open_:
+        return
+    for c in (sp.Abs(open_[0]) < 1, sp.Abs(open_[0]) > 1):
+        c = sp.simplify(c)
+        if c in (sp.true, sp.false):
+            continue
+        q = SimpleNamespace(conditions=list(p.conditions) + [c], assumed=list(p.assumed))
+        r = unit_circle(f, x, lo, hi, q)
+        if r:
+            yield r[1], [c]
+
+
 # --- symmetry
 
 def log_sine(f, x, lo, hi):
@@ -505,7 +533,8 @@ def king(f, x, lo, hi):
             node('So $I = %s$' % L(v))], v
 
 
-def definite_steps(p, a):
+def definite_routes(p, closed_first=False):
+    """The routes for a definite integral, each a function giving (nodes, value) or None, quick ones first."""
     d = p.data
     f, x, lo, hi = to_sympy(d['f']), d['x'], d['a'], d['b']
     routes = [lambda: log_sine(f, x, lo, hi), lambda: tan_square(f, x, lo, hi), lambda: halves(f, x, lo, hi, gamma_route), lambda: halves(f, x, lo, hi, beta_route), lambda: halves(f, x, lo, hi, bose),
@@ -521,7 +550,53 @@ def definite_steps(p, a):
     from .worked_more import frullani, log_quadratic
     routes[3:3] = [lambda: log_quadratic(f, x, lo, hi), lambda: frullani(f, x, lo, hi)]                # quick, so before the slow ones
     routes += [lambda: halves(f, x, lo, hi, damped), lambda: halves(f, x, lo, hi, beta_sym)]
-    (routes.insert if a.engine == 'closed' else lambda _, h: routes.append(h))(0, lambda: beta_logs(f, x, lo, hi))
+    (routes.insert if closed_first else lambda _, h: routes.append(h))(0, lambda: beta_logs(f, x, lo, hi))
+    return routes
+
+
+def route_values(p):
+    """Values of a definite integral or a transform by the routes of the worked steps, for the solver's own engine to
+    propose: each is checked like any other answer."""
+    if p.type == 'integral':
+        seen = []
+        d = p.data
+        try:
+            for v, cs in unit_circle_cases(to_sympy(d['f']), d['x'], d['a'], d['b'], p):      # with a case for each side of a pole
+                seen.append(v)
+                yield v, cs
+        except Exception:
+            pass
+        for h in definite_routes(p, True):            # in order: the slow ones come last, within the engine's time
+            try:
+                r = h()
+            except Exception:
+                r = None
+            if r and r[1] not in seen and not r[1].has(sp.Integral, sp.nan, sp.zoo):
+                seen.append(r[1])
+                yield r[1], []
+        return
+    if p.type != 'transform':
+        return
+    d = p.data
+    kind, x, s = d.get('kind'), d['x'], d.get('s')
+    f0, full = to_sympy(d['f0']), to_sympy(d['f'])
+    if kind == 'mellin':
+        r = on_half_line(sp.expand_power_base(x**(s - 1) * f0, force=True), x)
+        c = sp.Integer(1)
+    elif kind in ('fouriercos', 'fouriersin'):
+        fn = sp.cos if kind == 'fouriercos' else sp.sin
+        c = sp.simplify(full / (f0 * fn(s * x)))
+        r = None if c.has(x) else on_half_line(f0 * fn(s * x), x)
+    else:
+        return
+    if r and not r[1].has(sp.Integral, sp.nan, sp.zoo):
+        yield sp.simplify(c * r[1]), []
+
+
+def definite_steps(p, a):
+    d = p.data
+    f, x, lo, hi = to_sympy(d['f']), d['x'], d['a'], d['b']
+    routes = definite_routes(p, a.engine == 'closed')
     for h in routes:
         try:
             r = h()

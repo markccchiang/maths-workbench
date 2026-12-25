@@ -38,6 +38,8 @@ def run(p, seconds=25, probe=None):
             return
         if r is not None:
             yield Answer(r[1], NAME)
+            return
+        yield from by_routes(p, seconds)
         return
     h = {'integral': integral_value, 'sum': sum_value, 'indefinite': indefinite_value}.get(p.type)
     if not h:
@@ -46,5 +48,19 @@ def run(p, seconds=25, probe=None):
         with limit(seconds):
             r = h(p)
         yield Answer(r[1], NAME, list(r[2]) if len(r) > 2 else [])      # with the conditions it holds under, if any
+        return
     except (NotThisKind, TimeUp, sp.PolynomialError, NotImplementedError, ValueError, TypeError, ZeroDivisionError, AttributeError, KeyError, RecursionError):
+        pass
+    if p.type == 'integral':
+        yield from by_routes(p, seconds)
+
+
+def by_routes(p, seconds):
+    """The values the routes of the worked steps reach: residues, series term by term, symmetry and more."""
+    from ..worked_definite import route_values
+    try:
+        with limit(seconds):
+            for v, cs in route_values(p):
+                yield Answer(v, NAME, cs)
+    except (TimeUp, Exception):
         return
