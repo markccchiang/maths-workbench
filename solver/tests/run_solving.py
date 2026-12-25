@@ -121,6 +121,9 @@ def main():
     t0 = time.time()
 
     jobs = [q + (engines,) for q in problems(which, part)]
+    if not jobs:
+        print('no problems marked %s in %s' % (part, which))
+        return
     with ProcessPoolExecutor(4) as ex:                    # time limits need a process each
         for r in ex.map(one, jobs):
             rows.append(r)
@@ -133,7 +136,7 @@ def main():
     if len(kinds) > 1:
         print('  by kind: ' + ', '.join('%s %d/%d' % (k, sum(r['ok'] for r in rows if r['kind'] == k), sum(r['kind'] == k for r in rows)) for k in kinds))
     name = '%s-%s-%s.json' % (which, part, '+'.join(engines or ['all']))
-    (DATA / 'results').mkdir(exist_ok=True)
+    (DATA / 'results').mkdir(parents=True, exist_ok=True)      # also in a fresh copy, which has no data/ yet
     (DATA / 'results' / name).write_text(json.dumps(rows, indent=1))
 
 
