@@ -1,4 +1,5 @@
 """Both ways of keeping a time limit (gr/clock.py): the timer signal, and the timer thread used on Windows."""
+import signal
 import sys
 import time
 from pathlib import Path
@@ -33,7 +34,8 @@ def swallows():
 
 
 def test():
-    for name, limit in (('signal', clock._by_signal), ('thread', clock._by_thread)):
+    ways = [('signal', clock._by_signal)] if hasattr(signal, 'SIGALRM') else []       # Windows has no timer signal
+    for name, limit in ways + [('thread', clock._by_thread)]:
         t = stopped(limit, .3, lambda: spin(3))
         assert t is not None and t < 1.5, (name, 'stopped after', t)
         assert stopped(limit, 2, lambda: spin(.1)) is None, (name, 'stopped work that ended in time')
@@ -62,7 +64,7 @@ def test():
         assert stopped(limit, 3, lambda: spin(2)) is not None, (name, 'the open limit was lost')
         g.close()
         spin(1.5)
-    print('time limits: both ways stop long work, repeat when swallowed, nest, and leave nothing behind')
+    print('time limits: %s stop' % ' and '.join(n for n, _ in ways + [('thread', 0)]), 'long work, repeat when swallowed, nest, and leave nothing behind')
 
 
 if __name__ == '__main__':
