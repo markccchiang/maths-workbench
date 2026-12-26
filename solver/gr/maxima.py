@@ -11,8 +11,8 @@ import sympy as sp
 from . import plain
 from .latex import Bad
 
-# not on Windows yet: reading its answers with a time limit needs select() on a pipe, and the CPU limit needs resource
-PATH = None if os.name == 'nt' else shutil.which('maxima') or next((p for p in ('/opt/homebrew/bin/maxima', '/usr/local/bin/maxima') if os.path.exists(p)), None)
+# GR_MAXIMA=off leaves it out. Not on Windows yet: reading its answers with a time limit needs select() on a pipe, and the CPU limit needs resource
+PATH = None if os.name == 'nt' or os.environ.get('GR_MAXIMA') == 'off' else shutil.which('maxima') or next((p for p in ('/opt/homebrew/bin/maxima', '/usr/local/bin/maxima') if os.path.exists(p)), None)
 OUT = {'exp': 'exp', 'log': 'log', 'sin': 'sin', 'cos': 'cos', 'tan': 'tan', 'cot': 'cot', 'sec': 'sec', 'csc': 'csc',
        'sinh': 'sinh', 'cosh': 'cosh', 'tanh': 'tanh', 'coth': 'coth', 'sech': 'sech', 'csch': 'csch', 'asin': 'asin',
        'acos': 'acos', 'atan': 'atan', 'asinh': 'asinh', 'acosh': 'acosh', 'atanh': 'atanh', 'Abs': 'abs', 'gamma': 'gamma',

@@ -1,0 +1,58 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    name: Quick tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash
+        working-directory: solver
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Maxima (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y maxima
+
+      - name: Install Maxima (macOS)
+        if: runner.os == 'macOS'
+        run: brew install maxima
+
+      - name: Set up Python
+        run: |
+          uv venv --python 3.12
+          uv pip install -r requirements.txt
+
+      # Windows has no Maxima for the solver yet, so it runs the shorter test that needs none
+      - name: Quick tests
+        if: runner.os != 'Windows'
+        run: .venv/bin/python tests/quick.py
+
+      - name: Smoke tests (no Maxima)
+        if: runner.os == 'Windows'
+        run: .venv/Scripts/python.exe tests/smoke.py

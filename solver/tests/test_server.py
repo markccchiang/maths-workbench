@@ -53,8 +53,9 @@ def main():
         assert r['code'] == {'sympy': 'from sympy import *\nanswer = pi**2/6', 'maxima': 'answer: %pi**2/6;'}, r['code']
         import subprocess
         from gr.maxima import PATH
-        out = subprocess.run([PATH, '--very-quiet', '--batch-string=' + r['code']['maxima'] + ' print(float(answer))$'], capture_output=True, text=True, timeout=60).stdout
-        assert '1.6449340668' in out, out
+        if PATH:                    # the Maxima code is still offered without Maxima, but can only be run with it
+            out = subprocess.run([PATH, '--very-quiet', '--batch-string=' + r['code']['maxima'] + ' print(float(answer))$'], capture_output=True, text=True, timeout=60).stdout
+            assert '1.6449340668' in out, out
         env = {}
         exec(r['code']['sympy'], env)
         assert env['answer'] == env['pi'] ** 2 / 6
