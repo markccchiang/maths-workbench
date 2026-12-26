@@ -63,7 +63,7 @@ const GR = (() => {
     E, tex, toast, copy, store, name: NAME,
     entry: () => null, card: async () => '',          // entries come only from extra engines (solver/gr/extras/)
     start() {
-      $('#toc').innerHTML = Topics.list() + `<details open><summary>Solver</summary><a href="#solve"><span class="w">Solve a problem</span></a></details><details open><summary>Guide</summary>${Help.parts.map(p => `<a href="#help/${p[0]}"><span class="w">${E(p[1])}</span></a>`).join('')}</details>`;
+      $('#toc').innerHTML = '<h2>Theory</h2>' + Topics.list() + `<h2>Solver and guide</h2><details open><summary>Solver</summary><a href="#solve"><span class="w">Solve a problem</span></a></details><details open><summary>Guide</summary>${Help.parts.map(p => `<a href="#help/${p[0]}"><span class="w">${E(p[1])}</span></a>`).join('')}</details>`;
       if (innerWidth <= 860) { $('.shell').classList.add('shut'); $('#menu').setAttribute('aria-expanded', false) }
       let T; $('#q').oninput = () => { clearTimeout(T); T = setTimeout(search, 70) };
       $('#open').onclick = find; $('#close').onclick = shut; $('#theme').onclick = Base.theme;
