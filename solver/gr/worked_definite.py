@@ -259,6 +259,43 @@ def sinh_series(f, x):
                 L(m + 1), L(m + 1), L(m + 1), L(sp.simplify(lam)), L(v)), cite=('sum(1/(2*k+1)^(%s), k, 0, oo)' % ptext(m + 1), lam))], v
 
 
+def sinh2_series(f, x):
+    """x^m / sinh^2(bx) on (0, oo), m > 1: 1/sinh^2 u = 4 sum_{k>=1} k e^{-2ku}."""
+    c, g = f.as_independent(x, as_Add=False)
+    num, den = sp.fraction(g)
+    m = sp.Integer(1) if num == x else num.exp if num.is_Pow and num.base == x else None
+    if m is None or not (den.is_Pow and den.exp == 2 and isinstance(den.base, sp.sinh)):
+        return None
+    b = sp.simplify(den.base.args[0] / x)
+    if b.has(x) or not (m - 1).is_positive or b.is_positive is False:
+        return None
+    v = sp.simplify(c * 4 * sp.gamma(m + 1) * zeta_value(m) / (2 * b)**(m + 1))
+    k = sp.Symbol('k')
+    return [node('Expand $\\frac{1}{\\sinh^2 %s} = 4 \\sum_{k \\ge 1} k\\, e^{-2k %s}$ and integrate term by term: each gives $\\frac{4k\\,\\Gamma(%s)}{%s}$' % (
+        L(b * x), L(b * x), L(m + 1), L((2 * k * b)**(m + 1)))),
+            node('Adding up, $\\sum_{k \\ge 1} \\frac{k}{k^{%s}} = \\zeta(%s)%s$, so the integral is $%s$' % (
+                L(m + 1), L(m), '' if zeta_value(m) == sp.zeta(m) else ' = ' + L(zeta_value(m)), L(v)), cite=('sum(1/k^(%s), k, 1, oo)' % ptext(m), zeta_value(m)))], v
+
+
+def cosh_cos(f, x):
+    """cos(bx)/cosh(beta x) on (0, oo): 1/cosh u = 2 sum (-1)^n e^{-(2n+1)u}, each term transformed, and the sum is
+    the partial fractions of 1/cosh: pi/(2 beta cosh(pi b/(2 beta)))."""
+    c, g = f.as_independent(x, as_Add=False)
+    num, den = sp.fraction(g)
+    if not (isinstance(num, sp.cos) and isinstance(den, sp.cosh)):
+        return None
+    b, be = sp.simplify(num.args[0] / x), sp.simplify(den.args[0] / x)
+    if b.has(x) or be.has(x) or be.is_positive is False:
+        return None
+    v = sp.simplify(c * sp.pi / (2 * be * sp.cosh(sp.pi * b / (2 * be))))
+    n, u = sp.Symbol('n'), be * x
+    return [node('Expand $\\frac{1}{\\cosh %s} = 2 \\sum_{n \\ge 0} (-1)^n e^{-(2n+1) %s}$ and integrate term by term: '
+                 '$\\int_0^{\\infty} e^{-(2n+1) %s} \\cos %s\\,d%s = %s$' % (
+                     L(u), L(u), L(u), L(b * x), L(x), L((2 * n + 1) * be / (((2 * n + 1) * be)**2 + b**2)))),
+            node('The sum is the expansion of $\\frac{1}{\\cosh}$ in partial fractions, $\\frac{\\pi}{4 \\cosh(\\pi y / 2)} = \\sum_{n \\ge 0} '
+                 '\\frac{(-1)^n (2n+1)}{(2n+1)^2 + y^2}$, with $y = %s$: the integral is $%s$' % (L(b / be), L(v)))], v
+
+
 # --- residues
 
 def upper_poles(den, z, p):
@@ -555,7 +592,7 @@ def definite_routes(p, closed_first=False):
     d = p.data
     f, x, lo, hi = to_sympy(d['f']), d['x'], d['a'], d['b']
     routes = [lambda: log_sine(f, x, lo, hi), lambda: tan_square(f, x, lo, hi), lambda: halves(f, x, lo, hi, gamma_route), lambda: halves(f, x, lo, hi, beta_route), lambda: halves(f, x, lo, hi, bose),
-              lambda: gamma_log(f, x) if (lo, hi) == (0, oo) else None, lambda: halves(f, x, lo, hi, gauss_cos), lambda: halves(f, x, lo, hi, gauss_moment), lambda: halves(f, x, lo, hi, sinh_series),
+              lambda: gamma_log(f, x) if (lo, hi) == (0, oo) else None, lambda: halves(f, x, lo, hi, gauss_cos), lambda: halves(f, x, lo, hi, gauss_moment), lambda: halves(f, x, lo, hi, sinh_series), lambda: halves(f, x, lo, hi, sinh2_series), lambda: halves(f, x, lo, hi, cosh_cos),
               lambda: beta01(f, x) if (lo, hi) == (0, 1) else None, lambda: log_series(f, x, lo, hi),
               lambda: rational_line(f, x, lo, hi, p), lambda: unit_circle(f, x, lo, hi, p),
               lambda: inversion(f, x, lo, hi), lambda: feynman_damped(f, x, lo, hi), lambda: schlomilch(f, x, lo, hi), lambda: mean_value(f, x, lo, hi),
@@ -604,6 +641,18 @@ def route_values(p):
         fn = sp.cos if kind == 'fouriercos' else sp.sin
         c = sp.simplify(full / (f0 * fn(s * x)))
         r = None if c.has(x) else on_half_line(f0 * fn(s * x), x)
+    elif kind == 'fourier':                                # an even f: twice the cosine part, first for k > 0
+        c = sp.simplify(full / (f0 * sp.exp(sp.I * s * x)))
+        if c.has(x) or not even(f0, x):
+            return
+        K = s if s.is_positive else sp.Symbol(s.name, positive=True)
+        h0 = f0.replace(lambda t: isinstance(t, sp.Abs) and t.args[0] == x, lambda t: x)
+        r = on_half_line(h0 * sp.cos(K * x), x)
+        if r and not r[1].has(sp.Integral, sp.nan, sp.zoo):
+            w = 2 * c * r[1]
+            plain = sp.simplify(w.subs(K, s))                # no |k| needed when the value is even in k, as cosh(pi k/2)
+            yield (plain if sp.simplify(plain - plain.subs(s, -s)) == 0 else sp.simplify(w.subs(K, sp.Abs(s)))), []
+        return
     else:
         return
     if r and not r[1].has(sp.Integral, sp.nan, sp.zoo):
@@ -850,7 +899,7 @@ def on_half_line(g, x, depth=0):
     """Nodes and value for int_0^oo g dx, by the routes that suit transforms."""
     if depth > 2:
         return None
-    routes = [lambda g, x: cut_off(g, x, depth), gauss_cos, damped, dirichlet, mellin_trig, gamma_sym, beta_sym, bose, lambda g, x: log_parts(g, x, depth), lambda g, x: by_k(g, x, depth) if depth <= 1 else None,
+    routes = [lambda g, x: cut_off(g, x, depth), gauss_cos, cosh_cos, damped, dirichlet, mellin_trig, gamma_sym, beta_sym, bose, lambda g, x: log_parts(g, x, depth), lambda g, x: by_k(g, x, depth) if depth <= 1 else None,
               lambda g, x: products(g, x) if depth == 0 else None]
     for h in routes:
         try:

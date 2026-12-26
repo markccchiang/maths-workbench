@@ -243,6 +243,26 @@ def wave_sum(f, k, lo, hi):
                     node('With $u = %s$ the sum is $%s$' % (L((t + sp.pi if other else t) / (2 * sp.pi)), L(v)))], v, where
 
 
+def eta_sum(f, k, lo, hi):
+    """c (-1)^k / k^s from a whole start >= 1 to infinity, for s with letters: the alternating zeta series,
+    sum_{k>=1} (-1)^(k+1)/k^s = (1 - 2^(1-s)) zeta(s). Holds for s > 0 and s != 1 (at s = 1 the sum is ln 2);
+    returns (steps, value, conditions)."""
+    if hi != sp.oo or not sp.sympify(lo).is_Integer or lo < 1:
+        raise NotThisKind
+    g = sp.simplify(f / (-1)**k)
+    c, e = g.as_independent(k, as_Add=False)
+    if not (e.is_Pow and e.base == k) or e.exp.has(k) or not e.exp.free_symbols:
+        raise NotThisKind
+    s = -e.exp
+    eta = (1 - 2**(1 - s)) * sp.zeta(s)
+    v = -c * eta - sum(c * (-1)**j / sp.Integer(j)**s for j in range(1, int(lo)))
+    head = node('Write $\\eta(%s) = \\sum_{k \\ge 1} \\frac{(-1)^{k+1}}{k^{%s}}$. Taking the even terms twice from the zeta series, '
+                '$\\eta(%s) = \\zeta(%s) - 2 \\cdot 2^{-%s} \\zeta(%s) = \\left(1 - 2^{1-%s}\\right) \\zeta(%s)$, for $%s > 0$ and $%s \\ne 1$' % (
+                    L(s), L(s), L(s), L(s), L(s), L(s), L(s), L(s), L(s), L(s)))
+    rest = [node('Here the sum is $%s\\,\\eta(%s)%s = %s$' % (L(-c), L(s), ' minus its first %d terms' % (lo - 1) if lo > 1 else '', L(v)))]
+    return [head] + rest, v, [sp.Ne(s, 1)]
+
+
 def poly_geometric(f, k, lo, hi):
     """P(k) r^k from an integer start to infinity, for a polynomial P: r d/dr applied to the geometric series once for
     each power of k. Holds for |r| < 1; returns (steps, value, conditions)."""
@@ -754,4 +774,9 @@ def sum_value(p):
         return wave_sum(f, *rest)
     if f.has(sp.harmonic) or d['b'] != sp.oo:
         return harmonic_sum(f, *rest)
-    return to_n(f, *rest) if f.has(sp.log) else poly_geometric(f, *rest)
+    if f.has(sp.log):
+        return to_n(f, *rest)
+    try:
+        return eta_sum(f, *rest)
+    except NotThisKind:
+        return poly_geometric(f, *rest)

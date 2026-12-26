@@ -80,7 +80,11 @@ def test_routes():
                        ('int(ln(1+x)/(1+x^2), x, 0, 1)', 'pi*log(2)/8'),
                        ('int(x*sin(x)/(1+cos(x)^2), x, 0, pi)', 'pi**2/4'),
                        ('int(1/(1 - 2*a*cos(x) + a^2), x, 0, 2*pi) for a>0', None),
-                       ('mellin(1/(exp(2*x)-1), x, s) for s>1', 'gamma(s)*zeta(s)/2**s')):
+                       ('mellin(1/(exp(2*x)-1), x, s) for s>1', 'gamma(s)*zeta(s)/2**s'),
+                       ('int(x^2/sinh(x)^2, x, 0, oo)', 'pi**2/6'),
+                       ('int(x^3/sinh(2*x)^2, x, 0, oo)', '3*zeta(3)/32'),
+                       ('int(cos(a*x)/cosh(x), x, -oo, oo)', 'pi/cosh(pi*a/2)'),
+                       ('fourier(1/cosh(x), x, k)', 'sqrt(2)*sqrt(pi)/(2*cosh(pi*k/2))')):
         p = read(text)
         got = list(route_values(p))
         if want is None:                                 # 2 pi/(1 - a^2) for a < 1, 2 pi/(a^2 - 1) for a > 1
@@ -92,7 +96,15 @@ def test_routes():
     p = read('int((cos(a*x)-cos(b*x))/x, x, 0, oo) for a>0, b>0')
     d = p.data
     assert frullani_general(to_sympy(d['f']), d['x'], d['a'], d['b']) is None
-    print('values of 6 integrals and transforms by the routes of the worked steps')
+    p = read('int(x/sinh(x)^2, x, 0, oo)')                 # diverges at 0
+    assert not list(route_values(p))
+    from gr.closed import sum_value
+    for text, want in (('sum((-1)^(k+1)/k^s, k, 1, oo) for s>0', '(1-2**(1-s))*zeta(s)'), ('sum(3*(-1)^(k-1)*k^(-s), k, 2, oo) for s>0', '3*(1-2**(1-s))*zeta(s)-3')):
+        p = read(text)
+        _, v, cs = sum_value(p)
+        s = p.letters[0]
+        assert sp.simplify(v - sp.sympify(want, locals={'s': s})) == 0 and cs == [sp.Ne(s, 1)], (text, v, cs)
+    print('values of 10 integrals and transforms by the routes of the worked steps, and the alternating zeta series')
 
 
 def test_powers():

@@ -45,6 +45,8 @@ it the first time: right-click it, choose Open, and confirm. Or run this from th
 The page opens in your browser. The server listens only on your own computer (127.0.0.1), and the page sends nothing to the internet.
 **How to use the solver**, on the page, lists every command with examples you can click to run.
 
+Trying it for us? [TESTING.md](TESTING.md) says what to try and how to report a problem.
+
 ## Test it
 
 The tests also need Node.js.

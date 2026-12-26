@@ -1,0 +1,36 @@
+name: Problem report
+description: A wrong answer, a problem that was not solved, or something on the page that did not work.
+labels: ["report"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you. Please do not put anything private here; issues are public.
+  - type: textarea
+    id: typed
+    attributes:
+      label: What you typed
+      description: Exactly as in the box. You can copy it from there.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What you got
+      description: The answer or message, as text or a screenshot. Say whether it was marked Checked or Checked twice.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: The answer you expected and where it comes from (a textbook, another program, your own working), if you know.
+  - type: input
+    id: computer
+    attributes:
+      label: Computer and browser
+      placeholder: macOS 15, Safari
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
