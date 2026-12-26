@@ -222,7 +222,7 @@ class Checker(One):
             v.note = EMPTY
         return v
 
-    def confirm(self, verdict, seconds=12):
+    def confirm(self, verdict, seconds=15):
         """Again with the limits for the variables in another order, and another rule."""
         if self.empty:
             return verdict
@@ -240,7 +240,7 @@ class Checker(One):
                             if name == used and (not isinstance(name, str) or name != 'cylindrical'):
                                 continue
                             try:
-                                with limit(max(3, seconds / 2)):
+                                with limit(min(9, seconds)):        # as long as the first calculation allows: a 3-D one in other coordinates takes 4-5 s
                                     z, e, size = self.total(h(), v, lambda *q: nested.second(*q, False))
                             except (TimeUp, areas.NoLimits, quad.Unsure, quad.Diverges, nested.Flat) + FAIL:
                                 continue
