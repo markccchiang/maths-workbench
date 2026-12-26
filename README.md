@@ -18,14 +18,22 @@ with their conditions, examples that open in the solver, and exercises that acce
 
 ## Set it up
 
-You need Python 3.12 or newer (3.12 and 3.14 are tested). [Maxima](https://maxima.sourceforge.io) is optional; more
-problems are solved with it (on a Mac with Homebrew: `brew install maxima`).
+The simplest way is with [uv](https://docs.astral.sh/uv/), which also fetches the right Python for you (on a Mac with
+Homebrew: `brew install uv`). Then, from the project folder:
+
+    cd solver
+    uv venv --python 3.12
+    uv pip install -r requirements.txt
+
+Without uv you need Python 3.12 or newer already installed (3.12 and 3.14 are tested). On a Mac, `python3` is often an
+older version: check with `python3 --version`, and if it is older, use `python3.12` or newer instead.
 
     cd solver
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt
 
-If `python3 --version` shows an older Python, use `python3.12` or newer in the second line instead.
+[Maxima](https://maxima.sourceforge.io) is optional; more problems are solved with it (on a Mac with Homebrew:
+`brew install maxima`).
 
 ## Use it
 
