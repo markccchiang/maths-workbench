@@ -19,7 +19,7 @@ with their conditions, examples that open in the solver, and exercises that acce
 ## Set it up
 
 The simplest way is with [uv](https://docs.astral.sh/uv/), which also fetches the right Python for you (on a Mac with
-Homebrew: `brew install uv`). Then, from the project folder:
+Homebrew: `brew install uv`; on Windows: `winget install astral-sh.uv`). Then, from the project folder:
 
     cd solver
     uv venv --python 3.12
@@ -32,15 +32,20 @@ older version: check with `python3 --version`, and if it is older, use `python3.
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt
 
+On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\pip install -r requirements.txt`.
+
 [Maxima](https://maxima.sourceforge.io) is optional; more problems are solved with it (on a Mac with Homebrew:
-`brew install maxima`).
+`brew install maxima`). On Windows the solver does not use Maxima yet.
 
 ## Use it
 
 On a Mac, double-click `Start solver.command`. If you downloaded the project as a ZIP file, macOS may refuse to open
-it the first time: right-click it, choose Open, and confirm. Or run this from the project folder:
+it the first time: right-click it, choose Open, and confirm. On Windows, double-click `Start solver.bat`. Or run this from the project folder:
 
     solver/.venv/bin/python solver/start.py
+
+(on Windows: `solver\.venv\Scripts\python solver\start.py`). Windows has not been tried yet; please tell us
+how it goes.
 
 The page opens in your browser. The server listens only on your own computer (127.0.0.1), and the page sends nothing to the internet.
 **How to use the solver**, on the page, lists every command with examples you can click to run.

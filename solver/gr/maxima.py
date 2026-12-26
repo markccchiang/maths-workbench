@@ -1,8 +1,6 @@
 """Talk to Maxima, if it is installed: exact integration and an independent numerical rule (QUADPACK)."""
 import os
 import re
-import resource
-import select
 import shutil
 import subprocess
 import time
@@ -13,7 +11,8 @@ import sympy as sp
 from . import plain
 from .latex import Bad
 
-PATH = shutil.which('maxima') or next((p for p in ('/opt/homebrew/bin/maxima', '/usr/local/bin/maxima') if os.path.exists(p)), None)
+# not on Windows yet: reading its answers with a time limit needs select() on a pipe, and the CPU limit needs resource
+PATH = None if os.name == 'nt' else shutil.which('maxima') or next((p for p in ('/opt/homebrew/bin/maxima', '/usr/local/bin/maxima') if os.path.exists(p)), None)
 OUT = {'exp': 'exp', 'log': 'log', 'sin': 'sin', 'cos': 'cos', 'tan': 'tan', 'cot': 'cot', 'sec': 'sec', 'csc': 'csc',
        'sinh': 'sinh', 'cosh': 'cosh', 'tanh': 'tanh', 'coth': 'coth', 'sech': 'sech', 'csch': 'csch', 'asin': 'asin',
        'acos': 'acos', 'atan': 'atan', 'asinh': 'asinh', 'acosh': 'acosh', 'atanh': 'atanh', 'Abs': 'abs', 'gamma': 'gamma',
@@ -96,6 +95,7 @@ def talk(commands, names, probe, ints, seconds):
     """Run commands; answer Maxima's questions from the sample values. Returns what the commands print after @@RES@@."""
     if not PATH:
         raise NoAnswer('Maxima is not installed')
+    import resource, select
     cpu = int(seconds) + 2
     p = subprocess.Popen([PATH, '--very-quiet', '--no-init'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                          cwd='/', preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu)))

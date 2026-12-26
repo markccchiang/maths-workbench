@@ -159,7 +159,7 @@ def files():
 
 
 def pages():
-    P = [parse(f.read_text(), f.name) for f in files()]
+    P = [parse(f.read_text(encoding='utf-8'), f.name) for f in files()]
     ids = [p['id'] for p in P]
     for p in P:
         if ids.count(p['id']) > 1:
@@ -182,7 +182,7 @@ def stamp(only=None):
     """A mark for the texts of all pages, or of one."""
     h = hashlib.sha256()
     for f in files():
-        if only and not re.search(r'^id: %s$' % only, f.read_text(), re.M):
+        if only and not re.search(r'^id: %s$' % only, f.read_text(encoding='utf-8'), re.M):
             continue
         h.update(f.name.encode() + f.read_bytes())
     return h.hexdigest()[:16]
@@ -261,19 +261,19 @@ def write(P):
         if f.stem not in {p['id'] for p in P}:
             f.unlink()
     for p in P:
-        (PAGES / (p['id'] + '.js')).write_text('%s%s\nTopics.page(%s);\n' % (note, stamp(p['id']), pack(p)))
-    OUT.write_text('%s%s\nTopics.data(%s);\n' % (note, stamp(), pack([light(p) for p in P])))
+        (PAGES / (p['id'] + '.js')).write_text('%s%s\nTopics.page(%s);\n' % (note, stamp(p['id']), pack(p)), encoding='utf-8')
+    OUT.write_text('%s%s\nTopics.data(%s);\n' % (note, stamp(), pack([light(p) for p in P])), encoding='utf-8')
 
 
 def written():
     """The pages as they were written."""
-    return [json.loads(re.search(r'Topics\.page\((.*)\);\n$', f.read_text(), re.S)[1]) for f in sorted(PAGES.glob('*.js'))]
+    return [json.loads(re.search(r'Topics\.page\((.*)\);\n$', f.read_text(encoding='utf-8'), re.S)[1]) for f in sorted(PAGES.glob('*.js'))]
 
 
 def current():
     """Do the written files belong to the texts as they are?"""
     ids = [p['id'] for p in pages()]
-    return OUT.exists() and stamp() in OUT.read_text()[:200] and sorted(f.stem for f in PAGES.glob('*.js')) == sorted(ids) and all(stamp(i) in (PAGES / (i + '.js')).read_text()[:200] for i in ids)
+    return OUT.exists() and stamp() in OUT.read_text(encoding='utf-8')[:200] and sorted(f.stem for f in PAGES.glob('*.js')) == sorted(ids) and all(stamp(i) in (PAGES / (i + '.js')).read_text(encoding='utf-8')[:200] for i in ids)
 
 
 def main():
