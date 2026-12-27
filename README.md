@@ -18,34 +18,64 @@ with their conditions, examples that open in the solver, and exercises that acce
 
 ## Set it up
 
-The simplest way is with [uv](https://docs.astral.sh/uv/), which also fetches the right Python for you (on a Mac with
-Homebrew: `brew install uv`; on Windows: `winget install astral-sh.uv`). Then, from the project folder:
+Get the project: on its GitHub page choose **Code → Download ZIP** and unpack it, or `git clone` it. The solver needs
+Python 3.12 or newer and three Python packages. The simplest way to get both is [uv](https://docs.astral.sh/uv/), which
+also fetches the right Python for you. [Maxima](https://maxima.sourceforge.io) is optional: more problems are solved with it.
 
-    cd solver
+### macOS
+
+In Terminal (with [Homebrew](https://brew.sh)):
+
+    brew install uv
+    brew install maxima          # optional
+    cd path/to/the/project/solver
     uv venv --python 3.12
     uv pip install -r requirements.txt
 
-Without uv you need Python 3.12 or newer already installed (3.12 and 3.14 are tested). On a Mac, `python3` is often an
-older version: check with `python3 --version`, and if it is older, use `python3.12` or newer instead.
+To start it, double-click `Start solver.command` in the project folder; closing its window stops the solver. If you
+downloaded the project as a ZIP file, macOS may refuse to open it the first time: right-click it, choose Open, and confirm.
 
-    cd solver
-    python3 -m venv .venv
-    .venv/bin/pip install -r requirements.txt
+### Windows
 
-On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\pip install -r requirements.txt`.
+1. Install uv: open PowerShell and run `winget install astral-sh.uv`, then close PowerShell and open it again.
+2. Optional: install Maxima, with the Windows installer from its site (keep the folder it suggests, `C:\maxima-…`) or
+   with `choco install maxima`.
+3. In PowerShell, go to the `solver` folder inside the project and set it up:
 
-[Maxima](https://maxima.sourceforge.io) is optional; more problems are solved with it (on a Mac with Homebrew:
-`brew install maxima`; on Windows, the installer from its site, or `choco install maxima`).
+       cd path\to\the\project\solver
+       uv venv --python 3.12
+       uv pip install -r requirements.txt
 
-## Use it
+To start it, double-click `Start solver.bat` in the project folder; closing its window stops the solver. Windows may
+warn about a file from the internet: choose **More info**, then **Run anyway**.
 
-On a Mac, double-click `Start solver.command`. If you downloaded the project as a ZIP file, macOS may refuse to open
-it the first time: right-click it, choose Open, and confirm. On Windows, double-click `Start solver.bat`. Or run this from the project folder:
+### Linux
+
+    curl -LsSf https://astral.sh/uv/install.sh | sh      # or your distribution's uv package
+    sudo apt install maxima                               # optional; or dnf, pacman, ...
+    cd path/to/the/project/solver
+    uv venv --python 3.12
+    uv pip install -r requirements.txt
+
+To start it, run this from the project folder, and press Ctrl+C in that terminal to stop it:
 
     solver/.venv/bin/python solver/start.py
 
-(on Windows: `solver\.venv\Scripts\python solver\start.py`). Windows has not been tried yet; please tell us
-how it goes.
+### Without uv
+
+With Python 3.12 or newer already installed (3.12 and 3.14 are tested), from the `solver` folder:
+
+    python3 -m venv .venv
+    .venv/bin/pip install -r requirements.txt
+
+On a Mac, `python3` is often an older version: check with `python3 --version`, and if it is older, use `python3.12`
+or newer instead. On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\pip install -r requirements.txt`.
+
+## Use it
+
+Start it as described for your system above, or on any system from the project folder with
+`solver/.venv/bin/python solver/start.py` (on Windows: `solver\.venv\Scripts\python solver\start.py`). Windows and
+Linux have been tried less than macOS; please tell us how it goes.
 
 The page opens in your browser. The server listens only on your own computer (127.0.0.1), and the page sends nothing to the internet.
 **How to use the solver**, on the page, lists every command with examples you can click to run.
@@ -59,8 +89,9 @@ The tests also need Node.js.
     cd solver
     .venv/bin/python tests/quick.py
 
-This takes about thirty minutes. It solves several hundred problems, compares the result with the last accepted one in
-`tests/solved.json`, and checks that damaged answers are turned down.
+(on Windows: `.venv\Scripts\python tests\quick.py`). This takes about thirty minutes. It solves several hundred
+problems, compares the result with the last accepted one in `tests/solved.json`, and checks that damaged answers are
+turned down.
 
 ## Where things are
 

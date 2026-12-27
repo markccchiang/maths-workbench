@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 
-TESTS = [('test_clock', ['test']), ('test_reader', ['test']), ('test_types', ['test']), ('test_printing', ['test']),
+TESTS = [('test_clock', ['test', 'test_integrator']), ('test_reader', ['test']), ('test_types', ['test']), ('test_printing', ['test']),
          ('test_phrases', ['test']), ('test_plot', ['test']), ('test_bare', ['test', 'test_values']),
          ('test_quad', ['test_known', 'test_divergent', 'test_rotated']), ('test_formulas', ['test_format', 'test_pages']),
          ('test_server', ['main']), ('test_help', ['main'])]

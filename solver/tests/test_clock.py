@@ -67,5 +67,29 @@ def test():
     print('time limits: %s stop' % ' and '.join(n for n, _ in ways + [('thread', 0)]), 'long work, repeat when swallowed, nest, and leave nothing behind')
 
 
+def test_integrator():
+    # SymPy's step-by-step integrator, stopped half-way, must not go on refusing the integrals it was working on
+    import sympy as sp
+    from sympy.integrals import manualintegrate as MI
+    from gr import manual_guard
+    x = sp.Symbol('x')
+    f = x**3 * sp.exp(x) * sp.sin(x) * sp.cos(2 * x) / (x**2 - x - 6) + 1 / (x + 2)
+
+    def marks(steps):
+        MI._integral_cache.clear()
+        for s in (.002, .005, .01, .02, .05, .1, .2):
+            if stopped(clock.limit, s, lambda: steps(f, x)) is not None:
+                return [k for k, v in MI._integral_cache.items() if v is None]
+        raise AssertionError('the integral ended before any limit')
+    left = marks(manual_guard._steps)
+    MI._integral_cache.clear()
+    assert left, 'without the guard a stopped call leaves its marks (the test no longer shows the problem)'
+    assert MI.integral_steps is manual_guard.integral_steps
+    assert marks(MI.integral_steps) == [], 'marks left after a stopped call'
+    assert not isinstance(MI.integral_steps(1 / (x + 2), x), MI.DontKnowRule)
+    print('a stopped integral leaves %d mark%s without the guard, none with it' % (len(left), '' if len(left) == 1 else 's'))
+
+
 if __name__ == '__main__':
     test()
+    test_integrator()

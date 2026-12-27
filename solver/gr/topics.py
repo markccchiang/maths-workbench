@@ -184,7 +184,7 @@ def stamp(only=None):
     for f in files():
         if only and not re.search(r'^id: %s$' % only, f.read_text(encoding='utf-8'), re.M):
             continue
-        h.update(f.name.encode() + f.read_bytes())
+        h.update(f.name.encode() + f.read_bytes().replace(b'\r\n', b'\n'))          # the same with Windows line ends, as git may write them there
     return h.hexdigest()[:16]
 
 
@@ -229,6 +229,7 @@ def build(say=print):
                                [t for p in P for q in prose(p) for t in re.findall(r'`([^`]+)`', q)]))
     with ThreadPoolExecutor(3) as pool:
         got = dict(zip(asked, pool.map(solved, asked)))
+    got.update({t: solved(t) for t, r in got.items() if not fine(r)})        # three at a time a slow machine can run out of time: once more alone
     for t, r in got.items():
         if not fine(r):
             wrong.append('not solved: %s  (%s)' % (t, r.get('error') or r.get('state')))
