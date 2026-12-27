@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 def problems(which, part):
     if which.startswith('rewritten-'):
         from gr.types import antiderivative, sums, transform
-        for r in json.loads((DATA / (which + '.json')).read_text()):
+        for r in json.loads((DATA / (which + '.json')).read_text(encoding='utf-8')):
             if r['set'] == part:
                 f = sp.sympify(r['f'])
                 if which.endswith('transforms'):
@@ -35,16 +35,16 @@ def problems(which, part):
                     yield r['text'], sums.make(f, k, sp.sympify(r['a']), sp.sympify(r['b'])), r
         return
     if which.startswith('generated-'):
-        for r in json.loads((DATA / (which + '.json')).read_text()):
+        for r in json.loads((DATA / (which + '.json')).read_text(encoding='utf-8')):
             if r['set'] == part:
                 yield r['text'], read(r['text']), r
         return
     if which.startswith('outside'):
-        for l in (HERE / (which + '.txt')).read_text().splitlines():
+        for l in (HERE / (which + '.txt')).read_text(encoding='utf-8').splitlines():
             if l.startswith(part):
                 yield l.split(None, 1)[1].strip(), read(l.split(None, 1)[1]), None
         return
-    for r in json.loads((DATA / 'rewritten.json').read_text()):
+    for r in json.loads((DATA / 'rewritten.json').read_text(encoding='utf-8')):
         if r['set'] == part:
             f, a, b = (sp.sympify(r[k]) for k in 'fab')
             x = next(s for s in f.free_symbols if s.name == 'x')
@@ -137,7 +137,7 @@ def main():
         print('  by kind: ' + ', '.join('%s %d/%d' % (k, sum(r['ok'] for r in rows if r['kind'] == k), sum(r['kind'] == k for r in rows)) for k in kinds))
     name = '%s-%s-%s.json' % (which, part, '+'.join(engines or ['all']))
     (DATA / 'results').mkdir(parents=True, exist_ok=True)      # also in a fresh copy, which has no data/ yet
-    (DATA / 'results' / name).write_text(json.dumps(rows, indent=1))
+    (DATA / 'results' / name).write_text(json.dumps(rows, indent=1), encoding='utf-8')
 
 
 if __name__ == '__main__':

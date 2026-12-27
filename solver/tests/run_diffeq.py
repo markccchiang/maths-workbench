@@ -17,7 +17,7 @@ FLOAT = {**{n: getattr(math, n) for n in FUNCTIONS}, 'ln': math.log, 'pi': math.
 
 
 def lines(which=None):
-    L = [l.split(None, 1) for l in (HERE / 'outside-diffeq.txt').read_text().splitlines() if l and l[0] != '#']
+    L = [l.split(None, 1) for l in (HERE / 'outside-diffeq.txt').read_text(encoding='utf-8').splitlines() if l and l[0] != '#']
     return [tuple(t.strip().split(' => ')) for half, t in L if which in (None, half)]
 
 

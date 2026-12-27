@@ -51,7 +51,7 @@ def one(line):
 
 
 def main(k=None):
-    L = [l[6:].strip() for l in (HERE / 'outside-numeric.txt').read_text().splitlines() if l.startswith('final ')][:k]
+    L = [l[6:].strip() for l in (HERE / 'outside-numeric.txt').read_text(encoding='utf-8').splitlines() if l.startswith('final ')][:k]
     with ProcessPoolExecutor(3) as ex:
         R = list(ex.map(one, L))
     for o, t, s, sec in R:

@@ -28,8 +28,8 @@ def typed():
     """(problem, the formula as typed, the formula as read) for the committed problems and the examples of the guide."""
     T = []
     for P in sorted(HERE.glob('outside*.txt')):
-        T += [l.split(None, 1)[1].split(' => ')[0].strip() for l in P.read_text().splitlines() if l[:5] in ('dev  ', 'final')]
-    T += re.findall(r"""['"]((?:int|sum|diff|limit|taylor|simplify|factor|expand|solve|laplace|mellin|fourier)\(.*?\))(?: for .*?)?['"][,)]""", (HERE.parent.parent / 'web' / 'help.js').read_text())
+        T += [l.split(None, 1)[1].split(' => ')[0].strip() for l in P.read_text(encoding='utf-8').splitlines() if l[:5] in ('dev  ', 'final')]
+    T += re.findall(r"""['"]((?:int|sum|diff|limit|taylor|simplify|factor|expand|solve|laplace|mellin|fourier)\(.*?\))(?: for .*?)?['"][,)]""", (HERE.parent.parent / 'web' / 'help.js').read_text(encoding='utf-8'))
     for t in dict.fromkeys(T):
         body = split_conditions(t)[0]
         m = re.match(r'\w+\((.*)\)\s*$', body, re.S)

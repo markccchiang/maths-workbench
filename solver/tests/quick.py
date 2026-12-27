@@ -25,14 +25,14 @@ def main():
     now = {}
     for which in ('outside', 'outside-indefinite', 'outside-sums', 'outside-transforms', 'outside-everyday', 'outside-ode', 'outside-matrix'):
         subprocess.run([sys.executable, str(HERE / 'run_solving.py'), which, 'dev'], check=True, stdout=subprocess.DEVNULL)
-        rows = json.loads((DATA / ('results/%s-dev-all.json' % which)).read_text())
+        rows = json.loads((DATA / ('results/%s-dev-all.json' % which)).read_text(encoding='utf-8'))
         now.update({r['text']: r['ok'] for r in rows})
         print(sum(r['ok'] for r in rows), 'of', len(rows), which, 'problems solved', flush=True)
     base = HERE / 'solved.json'
-    old = json.loads(base.read_text()) if base.exists() else []
+    old = json.loads(base.read_text(encoding='utf-8')) if base.exists() else []
     lost = [t for t in old if not now.get(t)]
     if '--accept' in sys.argv:
-        base.write_text(json.dumps(sorted(t for t, ok in now.items() if ok), indent=1) + '\n')
+        base.write_text(json.dumps(sorted(t for t, ok in now.items() if ok), indent=1) + '\n', encoding='utf-8')
     if lost:
         sys.exit('NO LONGER SOLVED:\n' + '\n'.join(lost))
     print('all quick tests passed')

@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def lines(which=None):
-    L = [l.split(None, 1) for l in (HERE / 'outside-transform-pages.txt').read_text().splitlines() if l and l[0] != '#']
+    L = [l.split(None, 1) for l in (HERE / 'outside-transform-pages.txt').read_text(encoding='utf-8').splitlines() if l and l[0] != '#']
     return [tuple(t.strip().split(' => ')) for half, t in L if which in (None, half)]
 
 

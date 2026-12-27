@@ -50,7 +50,7 @@ def one(job):
 
 
 def main(engines=()):
-    L = [l[6:].strip().split(' => ') for l in (HERE / 'outside-inequalities.txt').read_text().splitlines() if l.startswith('final ')]
+    L = [l[6:].strip().split(' => ') for l in (HERE / 'outside-inequalities.txt').read_text(encoding='utf-8').splitlines() if l.startswith('final ')]
     with ProcessPoolExecutor(4) as ex:
         R = list(ex.map(one, [(q, list(engines)) for q in L]))
     for c, ok, st, t, a, s in R:

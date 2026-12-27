@@ -41,7 +41,7 @@ def one(job):
 def main(which='dev', *more):
     name = 'outside-%s.txt' % ('regions' if 'regions' in more else 'double')
     k = next((int(z) for z in more if z.isdigit()), None)
-    L = [l[len(which) + 1:].strip() for l in (HERE / name).read_text().splitlines() if l.startswith(which + ' ')][:k]
+    L = [l[len(which) + 1:].strip() for l in (HERE / name).read_text(encoding='utf-8').splitlines() if l.startswith(which + ' ')][:k]
     with ProcessPoolExecutor(3) as ex:
         R = list(ex.map(one, L))
     for o, t, s, sec, lev, n in R:

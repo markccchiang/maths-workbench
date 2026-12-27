@@ -21,11 +21,11 @@ SOLVED = []
 def problems():
     out = []
     for f in ('outside-ode.txt', 'outside-diffeq.txt'):
-        for l in (HERE / f).read_text().splitlines():
+        for l in (HERE / f).read_text(encoding='utf-8').splitlines():
             if l.startswith('dev ') and 'dsolve' in l:
                 out.append(l.split(None, 1)[1].split(' => ')[0].strip())
     for f in sorted((HERE.parents[1] / 'topics/diffeq').glob('*.txt')):
-        out += re.findall(r'^example: (dsolve.*)$', f.read_text(), re.M)
+        out += re.findall(r'^example: (dsolve.*)$', f.read_text(encoding='utf-8'), re.M)
     return sorted(set(out))
 
 

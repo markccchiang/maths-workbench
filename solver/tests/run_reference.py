@@ -29,7 +29,7 @@ POINT = dict(a=sp.Rational(17, 10), b=sp.Rational(3, 5), c=sp.Rational(23, 10), 
 
 
 def lines(which, half='final'):
-    for l in (HERE / (which + '.txt')).read_text().splitlines():
+    for l in (HERE / (which + '.txt')).read_text(encoding='utf-8').splitlines():
         if l.startswith(half + ' '):
             yield l[len(half):].strip().split(' => ')
 

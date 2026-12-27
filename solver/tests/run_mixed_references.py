@@ -185,7 +185,7 @@ def check(body, ref_text):
 
 def main():
     good = total = 0
-    for line in (HERE / 'outside-mixed.txt').read_text().splitlines():
+    for line in (HERE / 'outside-mixed.txt').read_text(encoding='utf-8').splitlines():
         if not line or line[0] == '#':
             continue
         half, rest = line.split(None, 1)

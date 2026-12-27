@@ -15,7 +15,7 @@ sys.path.insert(0, str(HERE.parent))
 
 
 def lines(which):
-    return [l.split(None, 1)[1].split(' => ') for l in (HERE / 'outside-integration.txt').read_text().splitlines() if l.startswith(which + ' ')]
+    return [l.split(None, 1)[1].split(' => ') for l in (HERE / 'outside-integration.txt').read_text(encoding='utf-8').splitlines() if l.startswith(which + ' ')]
 
 
 def one(job):

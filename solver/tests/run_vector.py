@@ -74,7 +74,7 @@ def extremes(want, p, a):
 
 
 def main(which='dev', first=None):
-    L = [l[len(which) + 1:].strip() for l in (HERE / 'outside-vector.txt').read_text().splitlines() if l.startswith(which + ' ')][:first and int(first)]
+    L = [l[len(which) + 1:].strip() for l in (HERE / 'outside-vector.txt').read_text(encoding='utf-8').splitlines() if l.startswith(which + ' ')][:first and int(first)]
     with ProcessPoolExecutor(3) as ex:
         R = list(ex.map(one, L))
     for o, t, s, sec, lev, n in R:

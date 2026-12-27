@@ -26,7 +26,7 @@ TOL = mp.mpf(10)**-8
 
 def lines(which=None):
     out = []
-    for l in (HERE / 'outside-check.txt').read_text().splitlines():
+    for l in (HERE / 'outside-check.txt').read_text(encoding='utf-8').splitlines():
         if l and l[0] != '#':
             half, rest = l.split(None, 1)
             problem, _, answers = rest.partition(' => ')

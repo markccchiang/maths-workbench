@@ -14,7 +14,7 @@ NAMES = {n: getattr(mp, n) for n in ('sqrt', 'exp', 'cos', 'sin', 'tan', 'atan',
 
 
 def lines(which=None):
-    L = [l.split(None, 1) for l in (HERE / 'outside-series.txt').read_text().splitlines() if l and l[0] != '#']
+    L = [l.split(None, 1) for l in (HERE / 'outside-series.txt').read_text(encoding='utf-8').splitlines() if l and l[0] != '#']
     return [t.split(' => ') for half, t in L if which in (None, half)]
 
 
