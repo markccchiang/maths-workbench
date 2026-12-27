@@ -111,6 +111,8 @@ def test_worked():
     T = ['dsolve(%s, y(x))' % e for a, b, _ in SAME for e in (a, b)]
     with ThreadPoolExecutor(4) as E:
         R = list(E.map(solved, T))
+    # the steps have a time limit; on a slow machine with four at once they can miss it, so those are solved again alone
+    R = [r if r.get('worked') else solved(t) for r, t in zip(R, T)]
     flat = lambda N: [t for n in N or [] for t in [n['t']] + flat(n['s'])]
     for (a, b, part), i in zip(SAME, range(0, len(T), 2)):
         u, v = (flat(r.get('worked')) for r in R[i:i + 2])

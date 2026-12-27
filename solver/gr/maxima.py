@@ -1,8 +1,11 @@
 """Talk to Maxima, if it is installed: exact integration and an independent numerical rule (QUADPACK)."""
+import glob
 import os
+import queue
 import re
 import shutil
 import subprocess
+import threading
 import time
 
 import mpmath as mp
@@ -11,8 +14,23 @@ import sympy as sp
 from . import plain
 from .latex import Bad
 
-# GR_MAXIMA=off leaves it out. Not on Windows yet: reading its answers with a time limit needs select() on a pipe, and the CPU limit needs resource
-PATH = None if os.name == 'nt' or os.environ.get('GR_MAXIMA') == 'off' else shutil.which('maxima') or next((p for p in ('/opt/homebrew/bin/maxima', '/usr/local/bin/maxima') if os.path.exists(p)), None)
+WINDOWS = os.name == 'nt'
+
+
+def find():
+    """Where Maxima is: on the PATH, or where its installers put it. GR_MAXIMA=off leaves it out."""
+    if os.environ.get('GR_MAXIMA') == 'off':
+        return None
+    if WINDOWS:
+        places = [os.path.join((os.environ.get('SystemDrive') or 'C:') + os.sep, 'maxima-*', 'bin', 'maxima.bat')] + \
+                 [os.path.join(os.environ.get(v) or 'C:\\Program Files', 'Maxima*', 'bin', 'maxima.bat') for v in ('ProgramFiles', 'ProgramFiles(x86)')]
+    else:
+        places = ['/opt/homebrew/bin/maxima', '/usr/local/bin/maxima']
+    found = [f for g in places for f in sorted(glob.glob(g))]
+    return shutil.which('maxima') or (found[-1] if found else None)
+
+
+PATH = find()
 OUT = {'exp': 'exp', 'log': 'log', 'sin': 'sin', 'cos': 'cos', 'tan': 'tan', 'cot': 'cot', 'sec': 'sec', 'csc': 'csc',
        'sinh': 'sinh', 'cosh': 'cosh', 'tanh': 'tanh', 'coth': 'coth', 'sech': 'sech', 'csch': 'csch', 'asin': 'asin',
        'acos': 'acos', 'atan': 'atan', 'asinh': 'asinh', 'acosh': 'acosh', 'atanh': 'atanh', 'Abs': 'abs', 'gamma': 'gamma',
@@ -95,10 +113,11 @@ def talk(commands, names, probe, ints, seconds):
     """Run commands; answer Maxima's questions from the sample values. Returns what the commands print after @@RES@@."""
     if not PATH:
         raise NoAnswer('Maxima is not installed')
-    import resource, select
-    cpu = int(seconds) + 2
-    p = subprocess.Popen([PATH, '--very-quiet', '--no-init'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                         cwd='/', preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu)))
+    p = start(int(seconds) + 2)
+    out = queue.Queue()
+    # a thread reads what Maxima writes, so the wait for it can have a time limit on every system (select() cannot wait
+    # on a pipe on Windows)
+    threading.Thread(target=pump, args=(p.stdout, out), daemon=True).start()
     stop, buf, asked = time.time() + seconds, '', 0
     # the last command is one statement, so nothing is left in the input to be taken as an answer
     text = 'display2d:false$ linel:100000$ %s (%s, print(concat("@@EN","D@@")))$\n' % (' '.join(commands[:-1]), commands[-1])
@@ -107,9 +126,13 @@ def talk(commands, names, probe, ints, seconds):
         p.stdin.flush()
         while True:
             left = stop - time.time()
-            if left <= 0 or not select.select([p.stdout], [], [], left)[0]:
+            try:
+                got = out.get(timeout=left) if left > 0 else None
+            except queue.Empty:
+                got = None
+            if got is None:
                 raise NoAnswer('Maxima took too long')
-            got = os.read(p.stdout.fileno(), 65536).decode(errors='replace')
+            got = got.decode(errors='replace')
             if not got:
                 raise NoAnswer('Maxima stopped')
             buf += got
@@ -125,10 +148,41 @@ def talk(commands, names, probe, ints, seconds):
                 p.stdin.flush()
                 buf = ''
     finally:
-        p.kill()
-        p.stdin.close()
-        p.stdout.close()
-        p.wait()
+        stop_all(p)
+
+
+def pump(f, out):
+    """Pass on what Maxima writes, then b'' when it has stopped."""
+    try:
+        for b in iter(lambda: f.read1(65536), b''):
+            out.put(b)
+    except (OSError, ValueError):           # the pipe was closed under it
+        pass
+    out.put(b'')
+
+
+def start(cpu):
+    """Maxima, with a limit on its processor time where the system has one."""
+    kw = dict(stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=os.path.dirname(PATH) if WINDOWS else '/')
+    if WINDOWS:
+        kw['creationflags'] = subprocess.CREATE_NO_WINDOW
+    else:
+        import resource
+        kw['preexec_fn'] = lambda: resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
+    return subprocess.Popen([PATH, '--very-quiet', '--no-init'], **kw)
+
+
+def stop_all(p):
+    """Stop Maxima. On Windows maxima.bat starts the Lisp that does the work as a child, so the whole tree is stopped."""
+    if WINDOWS and p.poll() is None:
+        subprocess.run(['taskkill', '/F', '/T', '/PID', str(p.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    p.kill()
+    p.wait()
+    for f in (p.stdin, p.stdout):
+        try:
+            f.close()
+        except OSError:
+            pass
 
 
 def answer(e, kind, names, probe, ints):

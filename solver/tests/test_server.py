@@ -105,6 +105,21 @@ def main():
     finally:
         desk.close()
         S.shutdown()
+    closing()
+
+
+def closing():
+    """A desk closed while problems run and wait starts nothing more, and leaves no process behind."""
+    from gr import server
+    d = server.Desk()
+    slow = 'int(x^x*sin(exp(x)), x, 0, 1)'
+    ids = [d.start(slow)['id'] for _ in range(server.MOST + 1)]
+    d.close()
+    time.sleep(3)
+    assert all(d.jobs[k]['result'] for k in ids), 'the waiting one ends too'
+    alive = [h for h in [d.reader, d.spare] + [j['helper'] for j in d.jobs.values() if j['helper']] if h.p.is_alive()]
+    assert not alive and sum(j['helper'] is not None for j in d.jobs.values()) == server.MOST, 'nothing started after closing'
+    print('a closed desk starts nothing and leaves no process')
 
 
 if __name__ == '__main__':

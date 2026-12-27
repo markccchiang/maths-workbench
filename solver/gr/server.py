@@ -115,7 +115,7 @@ class Desk:
     """Hands problems to helpers and keeps the results until they are fetched."""
 
     def __init__(self):
-        self.lock, self.read_lock, self.jobs = threading.Lock(), threading.Lock(), {}
+        self.lock, self.read_lock, self.jobs, self.closed = threading.Lock(), threading.Lock(), {}, False
         self.reader, self.spare = Helper(reader_process), Helper(runner_process)
 
     def read(self, text):
@@ -146,7 +146,7 @@ class Desk:
         """Start waiting problems, oldest first, while there is room."""
         while True:
             with self.lock:
-                if sum(j['state'] == 'running' for j in self.jobs.values()) >= MOST:
+                if self.closed or sum(j['state'] == 'running' for j in self.jobs.values()) >= MOST:
                     return
                 waiting = sorted((j for j in self.jobs.values() if j['state'] == 'waiting'), key=lambda j: j['t'])
                 if not waiting:
@@ -186,15 +186,23 @@ class Desk:
             if not j or j['result'] is not None:
                 return dict(ok=True)
             j['result'] = dict(error='stopped')
-            if j['state'] == 'waiting':
-                j['state'] = 'done'
+            was, j['state'] = j['state'], 'done'           # its place is free at once, not when its process has gone
+            if was == 'waiting':
                 return dict(ok=True)
         if j['helper'].p.is_alive():
             j['helper'].p.kill()
+        self.pump()
         return dict(ok=True)
 
     def close(self):
-        for h in [self.reader, self.spare] + [j['helper'] for j in self.jobs.values() if j['state'] == 'running']:
+        """Stop every helper. Nothing starts after this: a problem that ends would otherwise start the next one in line,
+        with a new helper that keeps the program from ending."""
+        with self.lock:
+            self.closed = True
+            for j in self.jobs.values():
+                j.update(state='done', result=j['result'] or dict(error='stopped'))
+            helpers = [self.reader, self.spare] + [j['helper'] for j in self.jobs.values() if j['helper']]
+        for h in helpers:
             try:
                 h.stop()
             except Exception:

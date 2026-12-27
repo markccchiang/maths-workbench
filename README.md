@@ -35,7 +35,7 @@ older version: check with `python3 --version`, and if it is older, use `python3.
 On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\pip install -r requirements.txt`.
 
 [Maxima](https://maxima.sourceforge.io) is optional; more problems are solved with it (on a Mac with Homebrew:
-`brew install maxima`). On Windows the solver does not use Maxima yet.
+`brew install maxima`; on Windows, the installer from its site, or `choco install maxima`).
 
 ## Use it
 
