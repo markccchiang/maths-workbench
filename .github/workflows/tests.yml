@@ -53,7 +53,16 @@ jobs:
           uv pip install -r requirements.txt
 
       - name: Quick tests
+        env:
+          PYTHONUNBUFFERED: 1
         run: |
           if [ "$RUNNER_OS" = Windows ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
           "$py" -c "from gr import maxima; print('Maxima:', maxima.PATH)"
-          "$py" tests/quick.py
+          if [ "$RUNNER_OS" != Linux ]; then exec "$py" tests/quick.py; fi
+          # Linux: the runner has twice been lost here. Log memory every minute; run the tests at a lower priority and
+          # under a memory cap, so that a process that grows too much is stopped instead of the whole machine.
+          free -m
+          (set +e; while sleep 60; do echo "--- memory at $(date -u +%H:%M:%S): $(free -m | awk '/^Mem/ {print $3 " MB used, " $7 " MB available"}')"
+                             ps -eo rss=,pcpu=,etime=,args= --sort=-rss | head -5 | awk '{printf "    %6d MB %5s%% %10s  ", $1/1024, $2, $3; for (i = 4; i <= NF && i < 10; i++) printf "%s ", $i; print ""}'; done) &
+          sudo systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
+            sudo -E -u "$USER" env PATH="$PATH" nice -n 10 "$py" tests/quick.py
