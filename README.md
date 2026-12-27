@@ -52,10 +52,14 @@ warn about a file from the internet: choose **More info**, then **Run anyway**.
 ### Linux
 
     curl -LsSf https://astral.sh/uv/install.sh | sh      # or your distribution's uv package
-    sudo apt install maxima                               # optional; or dnf, pacman, ...
+    sudo apt install maxima maxima-share                  # optional; or dnf, pacman, ...
     cd path/to/the/project/solver
     uv venv --python 3.12
     uv pip install -r requirements.txt
+
+`maxima-share` holds Maxima's add-on library, which the solver uses for sums; some distributions install it with Maxima,
+others do not. Or use Docker, which needs nothing else installed: `docker build -t maths-workbench .` builds an image with
+Ubuntu, Python and Maxima, and `docker run --rm maths-workbench` runs the tests in it.
 
 To start it, run this from the project folder, and press Ctrl+C in that terminal to stop it:
 

@@ -4,6 +4,7 @@ Every route ends in a value that is compared with the checked answer; a route th
 is dropped, so a step list never contradicts the answer it explains. Steps are nodes {'t': text with $latex$, 's': [nodes]}.
 """
 import random
+import time
 
 import mpmath as mp
 import sympy as sp
@@ -1295,8 +1296,12 @@ def matrix_steps(p, a):
     return m(p, a)
 
 
+MISSING = {}        # why the last call gave no steps, for the tests: how long it took, and the time limit or the error
+
+
 def worked(p, a, seconds=8):
     """Steps for the page, or [] when there is no route to show."""
+    MISSING.clear()
     h = ROUTES.get(p.type)
     if h is None or a is None:
         return []
@@ -1308,11 +1313,16 @@ def worked(p, a, seconds=8):
             a = replace(a, value=to_sympy(a.value))
         except Exception:
             pass
+    start = time.monotonic()
     try:
         with limit(seconds):
             ns = h(p, a)
     except TimeUp:
+        MISSING.update(why='over the time limit of %g s' % seconds, after=round(time.monotonic() - start, 2))
         return []
-    except Exception:
+    except Exception as e:
+        MISSING.update(why='%s: %s' % (type(e).__name__, str(e)[:200]), after=round(time.monotonic() - start, 2))
         return []
+    if not ns:
+        MISSING.update(why='no route', after=round(time.monotonic() - start, 2))
     return cite(ns) if ns else []

@@ -116,7 +116,7 @@ def test_worked():
     flat = lambda N: [t for n in N or [] for t in [n['t']] + flat(n['s'])]
     for (a, b, part), i in zip(SAME, range(0, len(T), 2)):
         u, v = (flat(r.get('worked')) for r in R[i:i + 2])
-        what = [{k: r.get(k) for k in ('state', 'error', 'engine', 'answer')} for r in R[i:i + 2]]
+        what = [{k: r.get(k) for k in ('state', 'error', 'engine', 'missing')} for r in R[i:i + 2]]
         assert any(part in t for t in u) and any(part in t for t in v), (a, part, u, v, what)
         assert u[1:] == v[1:], (a, u, v)
         assert not re.search(r'_\{\d{3,}\}', ' '.join(u + v)), u

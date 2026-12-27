@@ -5,6 +5,7 @@ import queue
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import time
 
@@ -162,14 +163,69 @@ def pump(f, out):
 
 
 def start(cpu):
-    """Maxima, with a limit on its processor time where the system has one."""
+    """Maxima, with a limit on its processor time where the system has one, stopped when the process that started it is.
+    A solver process that runs out of time is killed, and its Maxima must not go on working (on Linux one takes 640 MB)."""
     kw = dict(stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=os.path.dirname(PATH) if WINDOWS else '/')
     if WINDOWS:
         kw['creationflags'] = subprocess.CREATE_NO_WINDOW
     else:
-        import resource
-        kw['preexec_fn'] = lambda: resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
-    return subprocess.Popen([PATH, '--very-quiet', '--no-init'], **kw)
+        kw['preexec_fn'] = lambda: limits(cpu)
+    p = subprocess.Popen([PATH, '--very-quiet', '--no-init'], **kw)
+    if WINDOWS:
+        in_job(p)
+    return p
+
+
+if sys.platform.startswith('linux'):
+    import ctypes
+    import signal
+    try:
+        PRCTL = ctypes.CDLL(None, use_errno=True).prctl           # looked up here: nothing is loaded between fork and exec
+    except (OSError, AttributeError):
+        PRCTL = None
+else:
+    PRCTL = None
+
+
+def limits(cpu):
+    """In the new process, before Maxima starts."""
+    import resource
+    resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
+    if PRCTL:
+        # stopped when the thread that started it ends; talk() stops Maxima itself before that thread can end
+        PRCTL(1, signal.SIGKILL)          # PR_SET_PDEATHSIG
+
+
+JOB = []
+
+
+def in_job(p):
+    """Windows: Maxima and the Lisp it starts belong to a job that ends with this process."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k = ctypes.WinDLL('kernel32', use_last_error=True)
+        k.CreateJobObjectW.restype = wintypes.HANDLE
+        k.OpenProcess.restype = wintypes.HANDLE
+        if not JOB:
+            class Basic(ctypes.Structure):
+                _fields_ = [('a', ctypes.c_int64), ('b', ctypes.c_int64), ('LimitFlags', wintypes.DWORD), ('c', ctypes.c_size_t), ('d', ctypes.c_size_t),
+                            ('e', wintypes.DWORD), ('f', ctypes.c_size_t), ('g', wintypes.DWORD), ('h', wintypes.DWORD)]
+
+            class Extended(ctypes.Structure):
+                _fields_ = [('Basic', Basic), ('io', ctypes.c_uint64 * 6), ('i', ctypes.c_size_t), ('j', ctypes.c_size_t), ('k', ctypes.c_size_t), ('l', ctypes.c_size_t)]
+            job = k.CreateJobObjectW(None, None)
+            info = Extended()
+            info.Basic.LimitFlags = 0x2000                  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if not job or not k.SetInformationJobObject(wintypes.HANDLE(job), 9, ctypes.byref(info), ctypes.sizeof(info)):   # JobObjectExtendedLimitInformation
+                return
+            JOB.append(job)
+        h = k.OpenProcess(0x0001 | 0x0100, False, p.pid)     # PROCESS_TERMINATE | PROCESS_SET_QUOTA
+        if h:
+            k.AssignProcessToJobObject(wintypes.HANDLE(JOB[0]), wintypes.HANDLE(h))
+            k.CloseHandle(wintypes.HANDLE(h))
+    except (OSError, AttributeError, ValueError):
+        pass
 
 
 def stop_all(p):

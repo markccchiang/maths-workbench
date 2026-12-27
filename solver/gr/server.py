@@ -93,6 +93,7 @@ class Helper:
         self.p.start()
         far.close()
         self.ready = False
+        self.stopping = threading.Lock()
 
     def loaded(self, seconds):
         """Wait until the process has said that it is ready; the time for an answer counts from then."""
@@ -105,10 +106,13 @@ class Helper:
         return self.conn.recv() if self.conn.poll(seconds) else None
 
     def stop(self):
-        if self.p.is_alive():
-            self.p.kill()
-        self.p.join(1)
-        self.conn.close()
+        """Safe to call twice and from two threads at once: closing the desk and the end of a problem may both stop one helper."""
+        with self.stopping:
+            if self.p.is_alive():
+                self.p.kill()
+            self.p.join(1)
+            if not self.conn.closed:
+                self.conn.close()
 
 
 class Desk:

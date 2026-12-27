@@ -478,8 +478,10 @@ def result(p, r):
             pass
         if v.note and 'note' not in out:
             out['note'] = v.note
-        from .worked import worked
+        from .worked import MISSING, worked
         out['worked'] = worked(p, a)
+        if MISSING:
+            out['missing'] = dict(MISSING)          # why there are no steps: the tests print it
         out['code'] = code(a.value)
         if p.type == 'value':
             out.update(value_line(p, a, out))
