@@ -238,20 +238,20 @@ class Checker(One):
                         same = lambda n: isinstance(n, tuple) and isinstance(used, tuple) and n[0] == used[0]
                         ways = [(name, h) for name, h in sorted(self.descriptions(v), key=lambda q: same(q[0]))      # the same order last
                                 if not (name == used and (not isinstance(name, str) or name != 'cylindrical'))]
-                        # each way first for a moment, as one of them is often far quicker than the rest; then those
-                        # that ran out of time again for as long as the first calculation allows: a 3-D one in other
-                        # coordinates takes 4-5 s, and twice that on a slower machine
+                        # each way first for half a second, a sixth of the time at most in all, as one of them is often far
+                        # quicker than the rest; then those that ran out of time again, each for most of what is left: a 3-D
+                        # one in other coordinates takes 4-5 s, and nearly twice that on a slower machine
                         start, later, found = time.monotonic(), [], False
-                        for rounds, wait in ((ways, 1.5), (later, 9)):
+                        for rounds, wait in ((ways, .5), (later, 12)):
                             for name, h in list(rounds):
-                                if wait < 9 and time.monotonic() - start > seconds / 3:
+                                if rounds is ways and time.monotonic() - start > seconds / 6:
                                     later.append((name, h))
                                     continue
                                 try:
                                     with limit(min(wait, seconds)):
                                         z, e, size = self.total(h(), v, lambda *q: nested.second(*q, False))
                                 except TimeUp:
-                                    if wait < 9:
+                                    if rounds is ways:
                                         later.append((name, h))
                                     continue
                                 except (areas.NoLimits, quad.Unsure, quad.Diverges, nested.Flat) + FAIL:
