@@ -119,7 +119,7 @@ class Desk:
     """Hands problems to helpers and keeps the results until they are fetched."""
 
     def __init__(self):
-        self.lock, self.read_lock, self.jobs, self.closed = threading.Lock(), threading.Lock(), {}, False
+        self.lock, self.read_lock, self.jobs, self.closed, self.order = threading.Lock(), threading.Lock(), {}, False, 0
         self.reader, self.spare = Helper(reader_process), Helper(runner_process)
 
     def read(self, text):
@@ -142,7 +142,8 @@ class Desk:
             if sum(j['state'] == 'waiting' for j in self.jobs.values()) >= QUEUE:
                 return dict(error='too many problems are waiting; please try again in a moment')
             k = secrets.token_hex(8)
-            self.jobs[k] = dict(t=time.time(), run=None, text=text, state='waiting', helper=None, result=None)
+            self.order += 1                                   # the clock can give two jobs the same time on Windows
+            self.jobs[k] = dict(t=time.time(), n=self.order, run=None, text=text, state='waiting', helper=None, result=None)
         self.pump()
         return dict(id=k)
 
@@ -152,7 +153,7 @@ class Desk:
             with self.lock:
                 if self.closed or sum(j['state'] == 'running' for j in self.jobs.values()) >= MOST:
                     return
-                waiting = sorted((j for j in self.jobs.values() if j['state'] == 'waiting'), key=lambda j: j['t'])
+                waiting = sorted((j for j in self.jobs.values() if j['state'] == 'waiting'), key=lambda j: j['n'])
                 if not waiting:
                     return
                 job = waiting[0]
@@ -177,7 +178,7 @@ class Desk:
         if j is None:
             return dict(error='unknown problem')
         if j['state'] == 'waiting':
-            place = 1 + sum(1 for o in self.jobs.values() if o['state'] == 'waiting' and o['t'] < j['t'])
+            place = 1 + sum(1 for o in self.jobs.values() if o['state'] == 'waiting' and o['n'] < j['n'])
             return dict(done=False, waiting=place, seconds=0)
         return dict(done=j['result'] is not None, seconds=round(time.time() - (j['run'] or j['t']), 1), **(dict(result=j['result']) if j['result'] else {}))
 
