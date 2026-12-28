@@ -1080,10 +1080,18 @@ def ode_steps(p, a):
         theirs = [c for c in a.value.free_symbols if c.name.startswith('C')]
         if len(mine) != len(theirs):
             return None
-        ok = sp.checkodesol(eq, sp.Eq(y, a.value))
-        if ok[0] is not True:
+        if not solves(eq, y, a.value):
             return None
     return ns if size(ns) <= MOST else None
+
+
+def solves(eq, y, value):
+    """Whether y = value satisfies eq. ln|u| has the derivative of ln u, so the check is tried first without the absolute
+    values inside logarithms, which make SymPy split it into cases and can take seconds; the full check is the fallback."""
+    bare = value.replace(lambda q: isinstance(q, sp.log) and isinstance(q.args[0], sp.Abs), lambda q: sp.log(q.args[0].args[0]))
+    if bare != value and sp.checkodesol(eq, sp.Eq(y, bare))[0] is True:
+        return True
+    return sp.checkodesol(eq, sp.Eq(y, value))[0] is True
 
 
 def trial_steps(p, a):
