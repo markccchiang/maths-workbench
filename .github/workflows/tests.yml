@@ -19,8 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-15-intel: the Apple Silicon runners were often not to be had
-        os: [ubuntu-latest, macos-15-intel, windows-latest]
+        # No macOS: GitHub's Apple Silicon runners were often not to be had, and Homebrew no longer has ready-made packages
+        # for Intel Macs, so installing Maxima there took over an hour and failed. The tests are run on a Mac before each push.
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     defaults:
@@ -39,10 +40,6 @@ jobs:
       - name: Install Maxima (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y maxima
-
-      - name: Install Maxima (macOS)
-        if: runner.os == 'macOS'
-        run: brew install maxima
 
       - name: Install Maxima (Windows)
         if: runner.os == 'Windows'

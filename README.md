@@ -78,8 +78,9 @@ or newer instead. On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\pi
 ## Use it
 
 Start it as described for your system above, or on any system from the project folder with
-`solver/.venv/bin/python solver/start.py` (on Windows: `solver\.venv\Scripts\python solver\start.py`). Windows and
-Linux have been tried less than macOS; please tell us how it goes.
+`solver/.venv/bin/python solver/start.py` (on Windows: `solver\.venv\Scripts\python solver\start.py`). The full tests
+run on Linux and Windows on GitHub after every change, and on a Mac before it. Windows and Linux have been used less than
+macOS, though; please tell us how it goes.
 
 The page opens in your browser. The server listens only on your own computer (127.0.0.1), and the page sends nothing to the internet.
 **How to use the solver**, on the page, lists every command with examples you can click to run.
