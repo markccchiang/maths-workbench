@@ -236,16 +236,31 @@ class Checker(One):
                     with limit(seconds):
                         used = self.again[key]
                         same = lambda n: isinstance(n, tuple) and isinstance(used, tuple) and n[0] == used[0]
-                        for name, h in sorted(self.descriptions(v), key=lambda q: same(q[0])):      # the same order last
-                            if name == used and (not isinstance(name, str) or name != 'cylindrical'):
-                                continue
-                            try:
-                                with limit(min(9, seconds)):        # as long as the first calculation allows: a 3-D one in other coordinates takes 4-5 s
-                                    z, e, size = self.total(h(), v, lambda *q: nested.second(*q, False))
-                            except (TimeUp, areas.NoLimits, quad.Unsure, quad.Diverges, nested.Flat) + FAIL:
-                                continue
-                            got.append((name, z, e, size))
-                            if abs(z - r) <= max(1e-8 * max(abs(r), 1e-2 * size), 2 * e):
+                        ways = [(name, h) for name, h in sorted(self.descriptions(v), key=lambda q: same(q[0]))      # the same order last
+                                if not (name == used and (not isinstance(name, str) or name != 'cylindrical'))]
+                        # each way first for a moment, as one of them is often far quicker than the rest; then those
+                        # that ran out of time again for as long as the first calculation allows: a 3-D one in other
+                        # coordinates takes 4-5 s, and twice that on a slower machine
+                        start, later, found = time.monotonic(), [], False
+                        for rounds, wait in ((ways, 1.5), (later, 9)):
+                            for name, h in list(rounds):
+                                if wait < 9 and time.monotonic() - start > seconds / 3:
+                                    later.append((name, h))
+                                    continue
+                                try:
+                                    with limit(min(wait, seconds)):
+                                        z, e, size = self.total(h(), v, lambda *q: nested.second(*q, False))
+                                except TimeUp:
+                                    if wait < 9:
+                                        later.append((name, h))
+                                    continue
+                                except (areas.NoLimits, quad.Unsure, quad.Diverges, nested.Flat) + FAIL:
+                                    continue
+                                got.append((name, z, e, size))
+                                if abs(z - r) <= max(1e-8 * max(abs(r), 1e-2 * size), 2 * e):
+                                    found = True
+                                    break
+                            if found:
                                 break
                 except (TimeUp, Exception):
                     pass
