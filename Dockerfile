@@ -1,8 +1,11 @@
-# The solver on Linux (Ubuntu 26.04, as GitHub's ubuntu-latest, with Maxima), for running the tests or the solver itself.
+# The solver on Linux (Ubuntu 26.04, as GitHub's ubuntu-latest, with Maxima), for running the solver itself or the tests.
 #
 #   docker build -t maths-workbench .
-#   docker run --rm maths-workbench                 # the quick tests
+#   docker run --rm -p 127.0.0.1:8765:8765 maths-workbench          # the solver, at http://127.0.0.1:8765
+#   docker run --rm maths-workbench .venv/bin/python tests/quick.py  # the quick tests
 #
+# Inside the container the solver listens on 0.0.0.0, so that Docker can pass requests to it; "127.0.0.1:" in -p makes
+# Docker take them only from this computer. Leave it out and other computers on your network can use the solver too.
 FROM ubuntu:26.04
 
 RUN apt-get update \
@@ -20,4 +23,5 @@ ENV PYTHONUNBUFFERED=1
 WORKDIR /app/solver
 # tini collects stopped processes, which the first process of a container must do
 ENTRYPOINT ["tini", "--"]
-CMD [".venv/bin/python", "tests/quick.py"]
+EXPOSE 8765
+CMD [".venv/bin/python", "start.py", "--host", "0.0.0.0", "--no-browser"]

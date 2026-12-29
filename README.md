@@ -58,12 +58,32 @@ warn about a file from the internet: choose **More info**, then **Run anyway**.
     uv pip install -r requirements.txt
 
 `maxima-share` holds Maxima's add-on library, which the solver uses for sums; some distributions install it with Maxima,
-others do not. Or use Docker, which needs nothing else installed: `docker build -t maths-workbench .` builds an image with
-Ubuntu, Python and Maxima, and `docker run --rm maths-workbench` runs the tests in it.
+others do not. Or use [Docker](#docker), which needs nothing else installed.
 
 To start it, run this from the project folder, and press Ctrl+C in that terminal to stop it:
 
     solver/.venv/bin/python solver/start.py
+
+### Docker
+
+On any system with Docker, from the project folder, build an image with Ubuntu, Python, Maxima and the solver (a few
+minutes, once):
+
+    docker build -t maths-workbench .
+
+Then start the solver in it, and open http://127.0.0.1:8765 in your browser:
+
+    docker run --rm -p 127.0.0.1:8765:8765 maths-workbench
+
+Press Ctrl+C in that terminal to stop it. Keep `127.0.0.1:` in `-p`: it makes Docker take requests only from your own
+computer. Without it, other computers on your network could use the solver too. Use port 8765 on both sides, since the
+solver answers only pages that come from the address it serves.
+
+To run the tests in the image instead (about forty minutes):
+
+    docker run --rm maths-workbench .venv/bin/python tests/quick.py
+
+After changing the files, build the image again.
 
 ### Without uv
 
@@ -82,7 +102,8 @@ Start it as described for your system above, or on any system from the project f
 run on Linux and Windows on GitHub after every change, and on a Mac before it. Windows and Linux have been used less than
 macOS, though; please tell us how it goes.
 
-The page opens in your browser. The server listens only on your own computer (127.0.0.1), and the page sends nothing to the internet.
+The page opens in your browser. The server listens only on your own computer (127.0.0.1; in Docker, as long as `-p`
+starts with `127.0.0.1:`), and the page sends nothing to the internet.
 **How to use the solver**, on the page, lists every command with examples you can click to run.
 
 Trying it for us? [TESTING.md](TESTING.md) says what to try and how to report a problem.

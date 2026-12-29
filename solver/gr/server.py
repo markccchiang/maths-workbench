@@ -326,7 +326,9 @@ def already(ports, code, question=input, tty=None):
     return None
 
 
-def main(port=8765, browser=True):
+def main(port=8765, browser=True, host='127.0.0.1'):
+    """host: the address to listen on. Only inside a container, whose port is published on 127.0.0.1 alone, should it be
+    0.0.0.0: then the container's own network can reach it, and through it only this computer."""
     from . import extras
     for h in extras.hooks('ready'):                 # what an extra engine needs made first
         why = h()
@@ -342,7 +344,7 @@ def main(port=8765, browser=True):
             return
     for q in range(port, port + 20):
         try:
-            S = ThreadingHTTPServer(('127.0.0.1', q), SimpleHTTPRequestHandler)
+            S = ThreadingHTTPServer((host, q), SimpleHTTPRequestHandler)
             break
         except OSError:
             continue
@@ -353,6 +355,9 @@ def main(port=8765, browser=True):
     S.RequestHandlerClass = handler(desk, q, code, S.shutdown)
     url = 'http://127.0.0.1:%d/#solve' % q
     print('Solver running at %s\nPress Control-C or close this window to stop.' % url, flush=True)
+    if host != '127.0.0.1':
+        print('It listens on %s, not only on this computer: this is meant for a container whose port is published on '
+              '127.0.0.1 alone, as in docker run -p 127.0.0.1:%d:%d.' % (host, q, q), flush=True)
     if browser:
         webbrowser.open(url)
     try:
