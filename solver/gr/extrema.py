@@ -377,6 +377,15 @@ class Place:
             if max(abs(z) for z in y) < mp.mpf(10)**(-mp.mp.dps + 6) * (1 + max(abs(z) for z in t))**2:
                 return t
             h = mp.mpf(10)**(-mp.mp.dps // 3)
+            if len(G) == 1:                         # one equation, as on a curve or a surface: the same step without mpmath's matrices, which took most of the time
+                g = G[0]
+                d = [(mp.re(g(self.env(t[:i] + [t[i] + h] + t[i + 1:]))) - mp.re(g(self.env(t[:i] + [t[i] - h] + t[i + 1:])))) / (2 * h) for i in range(len(t))]
+                s = mp.fsum(z * z for z in d)
+                if not s:
+                    return None
+                c = y[0] / s
+                t = [a - z * c for a, z in zip(t, d)]
+                continue
             J = mp.matrix([[(mp.re(g(self.env(t[:i] + [t[i] + h] + t[i + 1:]))) - mp.re(g(self.env(t[:i] + [t[i] - h] + t[i + 1:])))) / (2 * h) for i in range(len(t))] for g in G])
             try:
                 w = J.T * mp.lu_solve(J * J.T, y)
