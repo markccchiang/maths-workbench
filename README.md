@@ -79,15 +79,11 @@ Press Ctrl+C in that terminal to stop it. Keep `127.0.0.1:` in `-p`: it makes Do
 computer. Without it, other computers on your network could use the solver too. Use port 8765 on both sides, since the
 solver answers only pages that come from the address it serves.
 
-To run the tests in the image instead (about forty minutes):
-
-    docker run --rm maths-workbench .venv/bin/python tests/quick.py
-
 After changing the files, build the image again.
 
 ### Without uv
 
-With Python 3.12 or newer already installed (3.12 and 3.14 are tested), from the `solver` folder:
+With Python 3.12 or newer already installed (the tests run with 3.12), from the `solver` folder:
 
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt
@@ -108,24 +104,13 @@ starts with `127.0.0.1:`), and the page sends nothing to the internet.
 
 Trying it for us? [TESTING.md](TESTING.md) says what to try and how to report a problem.
 
-## Test it
-
-The tests also need Node.js.
-
-    cd solver
-    .venv/bin/python tests/quick.py
-
-(on Windows: `.venv\Scripts\python tests\quick.py`). This takes about thirty minutes. It solves several hundred
-problems, compares the result with the last accepted one in `tests/solved.json`, and checks that damaged answers are
-turned down.
-
 ## Where things are
 
 | Folder | What is in it |
 |---|---|
 | `topics/` | the topic pages as text; every formula on them is tested ([format](topics/README.md)) |
 | `solver/gr/` | the reader, the engines, the numerical checks, the worked steps and the local server |
-| `solver/tests/` | the tests and the problem sets |
+| `solver/tests/` | the tests and the problem sets ([how to run them](solver/tests/README.md)) |
 | `web/` | the page: plain HTML and JavaScript, no build step |
 
 ## Licence

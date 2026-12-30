@@ -1,5 +1,46 @@
 # Changes
 
+## 0.1.1 (2026-12-30)
+
+This release makes the solver work on Windows, Linux and Docker as well as macOS, and makes it more reliable on slower
+computers.
+
+### Windows, Linux and Docker
+
+- Windows: double-click `Start solver.bat` to start the solver. Maxima can be used on Windows too, and time limits work
+  there without the timer signal Windows lacks.
+- Linux: install steps are in the README.
+- Docker: one image holds Ubuntu, Python, Maxima and the solver, so nothing else needs to be installed. Started as the
+  README shows, it takes requests only from your own computer.
+- The full tests now run on GitHub on Linux and Windows after every change, and on a Mac before each one.
+
+### Slower computers
+
+- The second check gets only the time the problem has left, so a slow computer still gets a checked answer rather than
+  none.
+- The second calculation over a region first tries each method briefly, then gives the full time to those that need
+  it, so one slow method no longer uses up all the time.
+- A check cut short by time is no longer remembered as finished, so a later try with more time does it again.
+- Checking the answer to a differential equation first tries it without absolute values inside logarithms. This is much
+  quicker, and worked steps no longer run out of time.
+- The number check of an extremum on a curve or surface takes a third less time.
+
+### Fixes
+
+- When the solver was started from a terminal on macOS or Linux, Maxima's questions (such as "Is it an integer?")
+  appeared in the terminal and were never answered, so Maxima gave no answer to those problems.
+- Text files are read and written as UTF-8 everywhere, so Windows no longer falls back to its own encoding.
+- When an integral is stopped, SymPy's integrator no longer refuses it afterwards.
+- Maxima stops when the program that started it stops.
+- Problems waiting for the solver are taken in the order they came in, even when two of them arrive at the same moment
+  by the clock, as can happen on Windows.
+- Topic pages are no longer marked as changed by Windows line endings.
+
+### Requirements
+
+Python 3.12 or newer, with SymPy, mpmath and python-flint, installed as the README says; with Docker, nothing else. The
+tests run with Python 3.12 on macOS, Linux (Ubuntu) and Windows.
+
 ## 0.1.0 (2026-12-26)
 
 The first release of Maths Workbench: a maths calculator that runs on your own computer, with topic pages on the methods behind it.

@@ -170,6 +170,8 @@ def start(cpu):
         kw['creationflags'] = subprocess.CREATE_NO_WINDOW
     else:
         kw['preexec_fn'] = lambda: limits(cpu)
+        # no controlling terminal: started from one, SBCL asks its questions on /dev/tty, and never reads the answers sent down the pipe
+        kw['start_new_session'] = True
     p = subprocess.Popen([PATH, '--very-quiet', '--no-init'], **kw)
     if WINDOWS:
         in_job(p)

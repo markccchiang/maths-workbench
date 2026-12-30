@@ -54,7 +54,8 @@ def main():
         import subprocess
         from gr.maxima import PATH
         if PATH:                    # the Maxima code is still offered without Maxima, but can only be run with it
-            out = subprocess.run([PATH, '--very-quiet', '--batch-string=' + r['code']['maxima'] + ' print(float(answer))$'], capture_output=True, text=True, timeout=60).stdout
+            out = subprocess.run([PATH, '--very-quiet', '--batch-string=' + r['code']['maxima'] + ' print(float(answer))$'], capture_output=True, text=True, timeout=60,
+                                 stdin=subprocess.DEVNULL, start_new_session=sys.platform != 'win32').stdout    # its questions never on a terminal
             assert '1.6449340668' in out, out
         env = {}
         exec(r['code']['sympy'], env)
