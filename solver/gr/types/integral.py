@@ -2,6 +2,7 @@
 import itertools
 import random
 import re
+import time
 
 import mpmath as mp
 import sympy as sp
@@ -135,6 +136,7 @@ class Checker:
         self.done = []                          # [(values, calculated, relative error)]
         self.trouble = []
         self.divergent = 0
+        self.again = {}                         # (rule, sample) -> the second calculation, kept for the next answer
 
     def calculate(self, v, seconds=None):
         for w, y, e in self.done:
@@ -238,10 +240,8 @@ class Checker:
         if d['f'].has(sp.I) and sp.oo in (abs(d['a']), abs(d['b'])) and self.by_maxima(verdict):
             return verdict                              # a complex wave out to infinity, as in a Fourier transform: Arb gives up after a second a sample
         for v, y, r in verdict.samples[:2]:
-            try:
-                with limit(seconds):
-                    z = second.integrate(d['f'], d['x'], d['a'], d['b'], v)
-            except (Exception, TimeUp):                  # Arb can also fail inside its own code when time runs out
+            z = self.kept('arb', v, lambda: second.integrate(d['f'], d['x'], d['a'], d['b'], v), seconds, Exception)
+            if z is None:                                # Arb can also fail inside its own code when time runs out
                 continue
             if abs(z - r) <= 1e-9 * max(abs(r), 1e-9):
                 verdict.level, verdict.second = 'twice', 'Arb'
@@ -255,14 +255,37 @@ class Checker:
         """Maxima's numerical rules on one of the samples; True when they agree."""
         d = self.p.data
         for v, y, r in verdict.samples[:2]:
-            try:
-                z, e = maxima.number(d['f'], d['x'], d['a'], d['b'], v)
-            except (maxima.NoAnswer,) + FAIL:
+            got = self.kept('maxima', v, lambda: maxima.number(d['f'], d['x'], d['a'], d['b'], v), None, (maxima.NoAnswer,) + FAIL, 4)
+            if got is None:
                 continue
+            z, e = got
             if e < 1e-7 * abs(r) and abs(z - r) <= 1e-8 * abs(r):     # a mismatch here proves nothing: this rule gives no guarantee
                 verdict.level, verdict.second = 'twice', 'Maxima'
                 return True
         return False
+
+    def kept(self, rule, v, run, seconds, errors, slow=None):
+        """run(), under a time limit if seconds, or None when it fails. A result, or a failure that came quickly (in under
+        slow seconds, half the limit by default), is kept for the later answers at the same sample; a failure that may be
+        the clock's is not, so they try again."""
+        key = (rule, tuple(sorted(v.items(), key=lambda q: str(q[0]))))
+        if key in self.again:
+            return self.again[key]
+        t = time.monotonic()
+        try:
+            if seconds:
+                with limit(seconds):
+                    got = run()
+            else:
+                got = run()
+        except TimeUp:
+            return None
+        except errors:
+            if time.monotonic() - t > (slow or seconds / 2):
+                return None
+            got = None
+        self.again[key] = got
+        return got
 
 
 def _num(v):
