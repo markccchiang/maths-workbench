@@ -230,8 +230,9 @@ class Checker(One):
             key = tuple(sorted(v.items(), key=str))
             if key not in self.again:
                 continue
-            if (key, 2) not in self.again:
-                got = []
+            got = self.again.get((key, 2))
+            if got is None:
+                got, cut, found = [], False, False             # cut short by the time: not kept, so a later call with more time tries again
                 try:
                     with limit(seconds):
                         used = self.again[key]
@@ -253,6 +254,8 @@ class Checker(One):
                                 except TimeUp:
                                     if rounds is ways:
                                         later.append((name, h))
+                                    else:
+                                        cut = True
                                     continue
                                 except (areas.NoLimits, quad.Unsure, quad.Diverges, nested.Flat) + FAIL:
                                     continue
@@ -262,10 +265,13 @@ class Checker(One):
                                     break
                             if found:
                                 break
-                except (TimeUp, Exception):
+                except TimeUp:
+                    cut = True
+                except Exception:
                     pass
-                self.again[key, 2] = got
-            for name, z, e, size in self.again[key, 2]:
+                if found or not cut:
+                    self.again[key, 2] = got
+            for name, z, e, size in got:
                 if abs(z - r) <= max(1e-8 * max(abs(r), 1e-2 * size), 2 * e):
                     how = name + ' coordinates' if isinstance(name, str) else 'the limits worked out again for another order of the variables'
                     verdict.level, verdict.second = 'twice', "Gauss's rule, with " + how

@@ -1,5 +1,6 @@
 """Run the engines side by side, check what they offer, and keep the best-checked answer."""
 import importlib
+import inspect
 import multiprocessing as mpr
 import os
 import queue
@@ -78,6 +79,15 @@ class Team:
 PARTLY = 1000           # the cost added to an answer that holds only on part of the range
 
 
+def second(checker, v, left):
+    """The second check, given no more than the time the problem has left, so that a slow machine gets the checked answer
+    rather than none. Its own default is the most it is given."""
+    q = inspect.signature(checker.confirm).parameters.get('seconds')
+    if q is None or not isinstance(q.default, (int, float)):
+        return checker.confirm(v)
+    return checker.confirm(v, seconds=min(q.default, max(left, 2)))
+
+
 def best_first(old, new):
     rank = {'twice': 3, 'yes': 2, 'partial': 1, 'no': 0}
     return old is None or rank.get(new[1].level, -1) > rank.get(old[1].level, -1)
@@ -145,7 +155,7 @@ def solve(p, seconds=30, engines=None, confirm=True, team=None, patience=0, cost
                         v.note = 'The condition was found by comparing the answer with numbers at many values of the letters.'
             if v.level == 'yes':
                 if confirm:
-                    v = checker.confirm(v)
+                    v = second(checker, v, seconds + 4 - (time.time() - t0))
                 if v.level in ('yes', 'twice'):
                     first = first or time.time()
                     good.append((a, v))

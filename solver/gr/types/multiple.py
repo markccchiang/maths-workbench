@@ -237,7 +237,9 @@ class Checker(One):
             try:
                 with limit(seconds):
                     self.again[k] = nested.second(self.p.data['f'], self.p.data['lims'], number(v), turned)
-            except (Exception, TimeUp):
+            except TimeUp:
+                return None, None                   # not kept: a later call with more time tries again
+            except Exception:
                 self.again[k] = (None, None)
         return self.again[k]
 
