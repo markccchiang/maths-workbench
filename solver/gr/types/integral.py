@@ -235,6 +235,8 @@ class Checker:
     def confirm(self, verdict, seconds=6):
         """Repeat one of the samples with Arb, or with Maxima's numerical rules where Arb cannot go."""
         d = self.p.data
+        if d['f'].has(sp.I) and sp.oo in (abs(d['a']), abs(d['b'])) and self.by_maxima(verdict):
+            return verdict                              # a complex wave out to infinity, as in a Fourier transform: Arb gives up after a second a sample
         for v, y, r in verdict.samples[:2]:
             try:
                 with limit(seconds):
@@ -246,6 +248,12 @@ class Checker:
             else:
                 verdict.level, verdict.reason = 'no', 'the two numerical checks disagree'
             return verdict
+        self.by_maxima(verdict)
+        return verdict
+
+    def by_maxima(self, verdict):
+        """Maxima's numerical rules on one of the samples; True when they agree."""
+        d = self.p.data
         for v, y, r in verdict.samples[:2]:
             try:
                 z, e = maxima.number(d['f'], d['x'], d['a'], d['b'], v)
@@ -253,8 +261,8 @@ class Checker:
                 continue
             if e < 1e-7 * abs(r) and abs(z - r) <= 1e-8 * abs(r):     # a mismatch here proves nothing: this rule gives no guarantee
                 verdict.level, verdict.second = 'twice', 'Maxima'
-                break
-        return verdict
+                return True
+        return False
 
 
 def _num(v):

@@ -331,6 +331,15 @@ def ask(S, conds, body, probe, seconds=20):
 def number(f, x, a, b, v, seconds=8, split=True):
     """The integral by Maxima's QUADPACK rules, with the letters replaced by numbers. Returns (value, error)."""
     f, a, b = (sp.sympify(e).subs(v) for e in (f, a, b))
+    if f.has(sp.I) and a.is_extended_real and b.is_extended_real:
+        # QUADPACK takes real functions only: the real and imaginary parts, e^(ikx) as cos(kx) + i sin(kx), each with its own rule
+        X = sp.Symbol('X_', real=True)
+        u, w = (sp.expand(q).subs(X, x) for q in sp.expand(f.subs(x, X).rewrite(sp.cos)).as_real_imag())
+        if u.has(sp.I, sp.re, sp.im, sp.arg) or w.has(sp.I, sp.re, sp.im, sp.arg):
+            raise NoAnswer('no reliable number')
+        y1, e1 = number(u, x, a, b, {}, seconds, split) if u != 0 else (mp.mpf(0), mp.mpf(0))
+        y2, e2 = number(w, x, a, b, {}, seconds, split) if w != 0 else (mp.mpf(0), mp.mpf(0))
+        return mp.mpc(y1, y2), e1 + e2
     if a == -sp.oo and b == sp.oo:
         y1, e1 = number(f, x, sp.Integer(0), b, {}, seconds)
         y2, e2 = number(f.subs(x, -x), x, sp.Integer(0), b, {}, seconds)
