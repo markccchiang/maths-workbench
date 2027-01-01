@@ -9,6 +9,7 @@ import threading
 import time
 
 from . import extras
+from .clock import TimeUp, limit
 from .problem import TYPES
 from .types import antiderivative, approx, converges, diffs, domain, domains, everyday, extrema, fourierseries, fouriervalue, inequality, integral, maps, matrix, monotone, multiple, ode, odes, powerseries, series2, shaded, plot, region, stepwise, sums, transform, vector, value  # noqa: F401  (registers the types; value last: it takes what no other kind reads)
 
@@ -140,7 +141,14 @@ def solve(p, seconds=30, engines=None, confirm=True, team=None, patience=0, cost
                 continue
             seen.add(k)
             tried += 1
-            v = checker.check(a)
+            if good:                                    # a later answer is of use only if checked within the wait that is left
+                try:
+                    with limit(max(first + (patience if ample else 4 * patience) - time.time(), .5)):
+                        v = checker.check(a)
+                except TimeUp:
+                    continue
+            else:
+                v = checker.check(a)
             if v.level == 'no' and hasattr(checker, 'repaired'):
                 a, v = checker.repaired(a) or (a, v)
             if v.level == 'wrong' and confirm and not good and narrowing < 2 and p.letters and len(v.samples) > 1:
