@@ -1,11 +1,14 @@
 # Changes
 
-## Not released yet
+## 0.2.0 (2027-01-02)
+
+This release lets an AI assistant use the solver as a tool, and makes some slow problems quicker.
 
 ### New
 
 - `solver/mcp_server.py` lets an AI assistant use the solver as a tool, over the Model Context Protocol, as the README
-  describes. It opens no port: the assistant's program talks to it through stdin and stdout.
+  describes. It opens no port: the assistant's program talks to it through stdin and stdout. It works on macOS, Linux
+  and Windows, and the README gives examples of what to ask.
 
 ### Faster
 
@@ -20,6 +23,11 @@
 - `tests/quick.py --jobs 4` runs four test files at a time: 12 minutes instead of 32 on a 10-core Mac.
 - GitHub also tests the Dockerfile: it builds the image, solves a problem through the container's port, and runs the
   tests inside it.
+
+### Requirements
+
+Python 3.12 or newer, with SymPy, mpmath and python-flint, installed as the README says; with Docker, nothing else. The
+tests run with Python 3.12 on macOS, Linux (Ubuntu) and Windows.
 
 ## 0.1.1 (2026-12-30)
 
