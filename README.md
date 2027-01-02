@@ -104,6 +104,31 @@ starts with `127.0.0.1:`), and the page sends nothing to the internet.
 
 Trying it for us? [TESTING.md](TESTING.md) says what to try and how to report a problem.
 
+## Use it from an AI assistant
+
+`solver/mcp_server.py` lets an AI assistant that supports the [Model Context Protocol](https://modelcontextprotocol.io)
+use the solver as a tool, `solve`. The assistant sends it one problem, as you would type it on the page, and gets back
+how it was read, the answer and its conditions, how well it was checked, and the steps. The assistant's program starts
+the server itself and talks to it through stdin and stdout: no port is opened, and nothing else needs to be running.
+
+Use full paths. On a Mac or Linux, with the project in `/path/to/maths-workbench` (put a path with spaces in quotes):
+
+- **Claude Code:** `claude mcp add maths-workbench -- /path/to/maths-workbench/solver/.venv/bin/python /path/to/maths-workbench/solver/mcp_server.py`
+- **Claude Desktop** and other assistants that take a JSON file: add
+
+      "mcpServers": {
+        "maths-workbench": {
+          "command": "/path/to/maths-workbench/solver/.venv/bin/python",
+          "args": ["/path/to/maths-workbench/solver/mcp_server.py"]
+        }
+      }
+
+On Windows the program is `solver\.venv\Scripts\python.exe` (in JSON, write each `\` as `\\`).
+
+The solver still works only on your computer, but **the problems and answers pass through the assistant**, which
+usually runs in the cloud: don't use it for anything you would not send there. Pictures (`plot`, `field`, `contour`)
+are not returned; open them on the page.
+
 ## Where things are
 
 | Folder | What is in it |

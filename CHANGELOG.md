@@ -1,5 +1,26 @@
 # Changes
 
+## Not released yet
+
+### New
+
+- `solver/mcp_server.py` lets an AI assistant use the solver as a tool, over the Model Context Protocol, as the README
+  describes. It opens no port: the assistant's program talks to it through stdin and stdout.
+
+### Faster
+
+- A Fourier transform is checked twice, not once, and takes about a fifth less time: the second check takes the real
+  and imaginary parts of a complex integrand separately.
+- An integral's second check keeps its numbers, so the later answers the solver waits for are not worked out again.
+- Once there is a checked answer, a later one whose check is slow is dropped instead of waited for: one differential
+  equation now takes 3 s instead of 24.
+
+### Tests
+
+- `tests/quick.py --jobs 4` runs four test files at a time: 12 minutes instead of 32 on a 10-core Mac.
+- GitHub also tests the Dockerfile: it builds the image, solves a problem through the container's port, and runs the
+  tests inside it.
+
 ## 0.1.1 (2026-12-30)
 
 This release makes the solver work on Windows, Linux and Docker as well as macOS, and makes it more reliable on slower
