@@ -211,6 +211,15 @@ def main():
     out = os.fdopen(os.dup(sys.stdout.fileno()), 'wb')        # the messages go here, and nothing else does:
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())           # anything printed, here or in the solver's processes, goes to stderr
     sys.stdout = sys.stderr
+    inp = os.fdopen(os.dup(sys.stdin.fileno()), 'rb')         # and the messages come from here: the solver's processes get an empty stdin,
+    nul = os.open(os.devnull, os.O_RDONLY)                      # as on Windows a process given the pipe that is being read hangs as it starts
+    os.dup2(nul, sys.stdin.fileno())
+    os.close(nul)
+    if sys.platform == 'win32':                                 # the handles that new processes are given
+        import ctypes
+        import msvcrt
+        for n, fd in ((-10, 0), (-11, 1)):                      # STD_INPUT_HANDLE, STD_OUTPUT_HANDLE
+            ctypes.windll.kernel32.SetStdHandle(n, msvcrt.get_osfhandle(fd))
     import warnings
     warnings.filterwarnings('ignore')
 
@@ -219,7 +228,7 @@ def main():
         out.flush()
     s = Server(send)
     try:
-        for line in sys.stdin.buffer:
+        for line in inp:
             line = line.strip()
             if not line:
                 continue

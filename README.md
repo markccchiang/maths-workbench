@@ -125,6 +125,28 @@ Use full paths. On a Mac or Linux, with the project in `/path/to/maths-workbench
 
 On Windows the program is `solver\.venv\Scripts\python.exe` (in JSON, write each `\` as `\\`).
 
+Then ask in your own words. The assistant writes the problem for the solver and tells you how well the answer was
+checked. Some examples, with roughly what it sends:
+
+| Topic | You ask | The assistant sends |
+|---|---|---|
+| Integrals | What is the integral of x² e^(−x) from 0 to infinity? | `int(x^2*exp(-x), x, 0, oo)` |
+| | Integrate 1/(a + b cos x) from 0 to 2π, for a > b > 0 | `int(1/(a+b*cos(x)), x, 0, 2*pi) for a>b, b>0` |
+| | Integrate x² + y² over the unit disc | `int(x^2+y^2, [x,y], x^2+y^2<1)` |
+| Series, limits | Does the sum of (−1)^k/√k converge? | `converges((-1)^k/sqrt(k), k, 1, oo)` |
+| | Taylor series of tan x up to x⁷ | `taylor(tan(x), x, 0, 7)` |
+| Transforms | Laplace transform of t² sin(ωt) | `laplace(t^2*sin(w*t), t, s)` |
+| | Fourier transform of e^(−a x²) | `fourier(exp(-a*x^2), x, k)` |
+| Differential equations | Solve y'' + y = 0 with y(0) = 1, y'(0) = 0 | `dsolve(y'' + y = 0, y(x), y(0)=1, y'(0)=0)` |
+| Algebra | When is x² − 3x + 2 > 0? | `x^2-3*x+2>0` |
+| Matrices | Eigenvectors of [[2, 1], [1, 2]] | `eigenvectors([[2,1],[1,2]])` |
+| Vector calculus | Flux of (x³, y³, z³) out of the unit ball | `flux([x^3, y^3, z^3], x^2+y^2+z^2<1)` |
+
+It is also useful to check your own work ("I got π/(2a) for the integral of 1/(x² + a²) from 0 to infinity: is that
+right?"), to ask for the steps ("show the steps for the integral of x² sin x"), and to have an assistant hand each
+integral or sum in a longer calculation to the solver instead of working it out itself. It sends one problem at a
+time, and each takes up to about a minute.
+
 The solver still works only on your computer, but **the problems and answers pass through the assistant**, which
 usually runs in the cloud: don't use it for anything you would not send there. Pictures (`plot`, `field`, `contour`)
 are not returned; open them on the page.
